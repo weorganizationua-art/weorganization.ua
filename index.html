@@ -7,7 +7,7 @@
   <meta name="description" content="Сайт громадської молодіжної організації «МИ»">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;800;900&family=Unbounded:wght@900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;800;900&family=Unbounded:wght@900&family=Caveat:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,14 +27,154 @@
   <main>
     <section class="hero" aria-label="Громадська організація «МИ»">
       <h1 class="hero__title">
-        <span class="hero__line hero__line--heavy" data-fit><span class="hero__part">Громад</span><span class="hero__part">ська</span></span>
-        <span class="hero__line hero__line--light" data-fit><span class="hero__part">Органі</span><span class="hero__part">зація</span></span>
-        <span class="hero__line hero__line--last">
-          <span class="hero__word hero__line--heavy">«МИ»</span>
-          <a class="pill" href="#about">Долучитися</a>
+        <span class="sr-only">Громадська організація «МИ»</span>
+        <span class="seal" aria-hidden="true">
+          <!-- «Громадська • організація •» по колу; розміри й відступи рахує script.js -->
+          <svg class="seal__ring" viewBox="0 0 1000 1000">
+            <defs>
+              <path id="seal-path" d="M500,500 m-400,0 a400,400 0 1,1 800,0 a400,400 0 1,1 -800,0" />
+            </defs>
+            <text class="seal__text"><textPath href="#seal-path" data-seal-word>ГРОМАДСЬКА</textPath></text>
+            <text class="seal__text"><textPath href="#seal-path" data-seal-word>•</textPath></text>
+            <text class="seal__text"><textPath href="#seal-path" data-seal-word>ОРГАНІЗАЦІЯ</textPath></text>
+            <text class="seal__text"><textPath href="#seal-path" data-seal-word>•</textPath></text>
+          </svg>
+          <!-- «МИ» рівно по центру кола; розмір і положення рахує script.js -->
+          <svg class="seal__center" viewBox="0 0 1000 1000">
+            <text class="seal__mi" x="500" y="500">МИ</text>
+          </svg>
         </span>
       </h1>
+      <a class="pill" href="#about">Долучитися</a>
     </section>
+
+    <!-- ---------- Про нас ---------- -->
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="about__inner">
+        <!-- великий вертикальний заголовок збоку -->
+        <h2 class="about__title" id="about-title">Про нас</h2>
+
+        <div class="about__body">
+          <!-- слова вступу проявляються під час прокрутки (script.js) -->
+          <p class="about__lead" data-reveal>
+            Ми — команда молодих людей, які застали різні варіації
+            розвитку молодіжної політики в Україні.
+          </p>
+
+          <div class="about__grid">
+            <div class="about__story">
+              <p>
+                Ми бачили, як у Києві проводились майже щодня без&shy;коштовні, але дууууже якісні заходи для підлітків,
+                але вони були припинені через пандемію Covid-19, пізніше через повно&shy;масштаб&shy;не вторгнення росії до Україну.
+              </p>
+              <p>
+                Саме тоді члени нашої команди почали свої шляхи до моло&shy;діжної політики. Хтось почав зі шкільного
+                само&shy;вряду&shy;вання, а хтось — пізніше, зі студентського. Завдяки цьому досвіду зʼявилось розуміння,
+                що вже немає таких можливостей для нового покоління, як колись були у нас.
+              </p>
+            </div>
+
+            <div class="about__mission">
+              <p class="about__mission-label">Наша місія</p>
+              <p class="about__mission-text">
+                Створити абсо&shy;лютно нове середо&shy;вище для роз&shy;витку молоді, поси&shy;лення їхньої участі у процесах
+                прий&shy;няття рішень та форму&shy;вання актив&shy;ного грома&shy;дянського сус&shy;пільства.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- гасло: дві біжучі стрічки навхрест по діагоналі -->
+      <div class="ribbons" aria-label="Молодь для молоді">
+        <div class="ribbon ribbon--lime" aria-hidden="true">
+          <div class="ribbon__track ribbon__track--reverse"><!-- праворуч -->
+            <span>Молодь для молоді • Молодь для молоді • Молодь для молоді • Молодь для молоді • </span>
+            <span>Молодь для молоді • Молодь для молоді • Молодь для молоді • Молодь для молоді • </span>
+          </div>
+        </div>
+        <div class="ribbon ribbon--white" aria-hidden="true">
+          <div class="ribbon__track"><!-- ліворуч -->
+            <span>МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • </span>
+            <span>МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • МИ • </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="team-title">
+      <div class="team__inner">
+        <h2 class="team__title" id="team-title">Команда</h2>
+        <ul class="team__grid">
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 58%; --fy: 55%">
+            <div class="member__card">
+            <div class="member__photo">
+              <img src="images/team/anastasiia-drabynko.jpg" alt="Анастасія Драбинко" loading="lazy" width="1333" height="2000" />
+            </div>
+            <div class="member__info">
+              <p class="member__name">Анастасія<br />Драбинко</p>
+              <p class="member__role"><!-- роль --></p>
+            </div>
+            </div>
+          </li>
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 50%; --fy: 52%">
+            <div class="member__card">
+            <div class="member__photo">
+              <img src="images/team/anna-rudenko.jpg" alt="Анна Руденко" loading="lazy" width="854" height="1280" />
+            </div>
+            <div class="member__info">
+              <p class="member__name">Анна<br />Руденко</p>
+              <p class="member__role"><!-- роль --></p>
+            </div>
+            </div>
+          </li>
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 46%; --fy: 40%; --zoom: 1.75">
+            <div class="member__card">
+            <div class="member__photo">
+              <img src="images/team/solomiia-taranenko.jpg" alt="Соломія Тараненко" loading="lazy" width="854" height="1280" />
+            </div>
+            <div class="member__info">
+              <p class="member__name">Соломія<br />Тараненко</p>
+              <p class="member__role"><!-- роль --></p>
+            </div>
+            </div>
+          </li>
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 40%; --fy: 38%; --zoom: 1.6">
+            <div class="member__card">
+            <div class="member__photo">
+              <img src="images/team/oleksandr-voronov.png" alt="Олександр Воронов" loading="lazy" width="853" height="1280" />
+            </div>
+            <div class="member__info">
+              <p class="member__name">Олександр<br />Воронов</p>
+              <p class="member__role"><!-- роль --></p>
+            </div>
+            </div>
+          </li>
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="">
+            <div class="member__card">
+            <div class="member__photo member__photo--empty" aria-hidden="true">
+              <span>Т</span><!-- фото ще немає: замініть на <img src="images/team/…jpg" alt="…" /> -->
+            </div>
+            <div class="member__info">
+              <p class="member__name">Таїсія</p>
+              <p class="member__role"><!-- роль --></p>
+            </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- віконце з інформацією про учасника; заповнює script.js -->
+    <dialog class="person" id="person" aria-labelledby="person-name">
+      <button class="person__close" type="button" aria-label="Закрити">×</button>
+      <div class="person__photo"></div>
+      <div class="person__text">
+        <h3 class="person__name" id="person-name"></h3>
+        <p class="person__role"></p>
+        <p class="person__bio"></p>
+      </div>
+    </dialog>
   </main>
 
   <script src="script.js"></script>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60">
+  <!-- шматок паперового скотчу з рваними кінцями; тінь намальована всередині,
+       тож вона не обрізається й лягає на фото та рамку під скотчем -->
+  <defs>
+    <filter id="shadow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7"/>
+      <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0.16 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="0.8" stop-color="#000" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.08"/>
+    </linearGradient>
+    <path id="strip" d="M16 12 L144 12 L141 15 L151 18 L142 21.5 L149 25 L140 28.5 L152 31 L143 34.5 L150 38 L141 41.5 L149 45 L144 48 L15 48 L19 45 L9 42 L18 38.5 L10 35 L20 31.5 L8 28.5 L17 25 L11 21.5 L19 18 L9 15 Z"/>
+  </defs>
+
+  <!-- тінь: м'яка, зміщена донизу-праворуч, ніби скотч трохи піднятий над папером на кінцях -->
+  <use href="#strip" transform="translate(1.5 3)" fill="#000" opacity="0.28" filter="url(#shadow)"/>
+
+  <!-- сам скотч: напівпрозорий кремовий -->
+  <use href="#strip" fill="#f3ecd2" fill-opacity="0.82"/>
+  <!-- фактура паперу -->
+  <use href="#strip" fill="#fff" filter="url(#grain)"/>
+  <!-- блиск і легке затемнення по краях -->
+  <use href="#strip" fill="url(#sheen)"/>
+  <!-- ледь помітні складки там, де скотч притиснули пальцем -->
+  <path d="M52 13 L49 47" stroke="#fff" stroke-opacity="0.35" stroke-width="1.2"/>
+  <path d="M104 13 L108 47" stroke="#000" stroke-opacity="0.05" stroke-width="1.4"/>
+  <!-- краї смужки -->
+  <path d="M14 12 L146 12" stroke="#fff" stroke-opacity="0.5" stroke-width="0.8"/>
+  <path d="M14 48 L146 48" stroke="#8a7f5c" stroke-opacity="0.25" stroke-width="0.8"/>
+</svg>

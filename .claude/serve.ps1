@@ -1,5 +1,5 @@
-# Простий локальний сервер для перегляду сайту: http://localhost:8080
-param([int]$Port = 8080)
+# Простий локальний сервер для перегляду сайту: http://localhost:5577
+param([int]$Port = 5577)
 $root = Split-Path -Parent $PSScriptRoot
 $types = @{ '.html'='text/html; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.svg'='image/svg+xml'; '.png'='image/png'; '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.webp'='image/webp'; '.ico'='image/x-icon'; '.json'='application/json' }
 $listener = New-Object System.Net.HttpListener
