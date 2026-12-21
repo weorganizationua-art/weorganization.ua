@@ -2881,3 +2881,362 @@ a.survey__item:focus-visible { outline: 3px solid var(--lime-dark); outline-offs
   .ask__row--middle .ask__bubble { justify-self: start; }
   .ask__row--middle .ask__bubble--right { justify-self: end; }
 }
+
+/* ---------- Кнопка «нагору» ---------- */
+.to-top {
+  position: fixed;
+  z-index: 50;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1d5a2a;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(10, 45, 18, 0.35);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background 0.2s, color 0.2s;
+}
+.to-top.is-shown { opacity: 1; visibility: visible; transform: none; }
+.to-top:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.to-top svg { transition: transform 0.2s ease; }
+@media (max-width: 760px) {
+  .to-top {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: 46px;
+    height: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top, .to-top svg { transition: none; }
+}
+/* спокійна кнопка прозора; м'яка тінь лишає білу стрілку видимою й на білих сторінках */
+.to-top {
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 2px rgba(10, 45, 18, 0.65));
+}
+/* навели, натиснули або дійшли клавіатурою — зелена */
+.to-top:active,
+.to-top:focus-visible { background: #1d5a2a; }
+@media (hover: hover) {
+  .to-top:hover { background: #1d5a2a; }
+  .to-top:hover svg { transform: translateY(-2px); }
+}
+
+/* ---------- Меню сторінок над стрілочкою ---------- */
+.to-top.is-open { background: #1d5a2a; }
+.to-top.is-open svg { transform: rotate(180deg); } /* стрілка вниз — «згорнути» */
+.jump {
+  position: fixed;
+  z-index: 50;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  min-width: 196px;
+  padding: 8px;
+  border-radius: 20px 20px 6px 20px;
+  background: #fbfaf5;
+  box-shadow: 0 14px 34px rgba(10, 45, 18, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.92);
+  transform-origin: 100% 100%;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0.22s;
+}
+.jump.is-open { opacity: 1; visibility: visible; transform: none; }
+.jump a {
+  padding: 11px 16px;
+  border-radius: 13px;
+  color: #1d5a2a;
+  font-size: 17px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.jump a:hover { background: #e3edcf; }
+.jump a[aria-current] { background: #1d5a2a; color: #fff; }
+.jump a:focus-visible { outline: 3px solid var(--lime-dark); outline-offset: -3px; }
+@media (max-width: 760px) {
+  .jump {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jump { transition: none; }
+}
+
+/* меню стрілочки компактніше; на телефоні рядки трохи вищі, щоб влучати пальцем */
+.jump { min-width: 0; padding: 5px; border-radius: 14px 14px 5px 14px; }
+.jump a { padding: 6px 12px; border-radius: 9px; font-size: 14px; }
+@media (max-width: 760px) {
+  .jump a { padding-block: 9px; }
+}
+
+/* ---------- Контакти: великий напис і кнопки ---------- */
+.contacts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 6vh, 56px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(56px, 9vh, 100px) var(--gutter) clamp(80px, 11vh, 110px);
+}
+.contacts__title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(42px, min(14vw, 19vh), 165px);
+  line-height: 1;
+  text-align: center;
+}
+.contacts__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.reach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 12px 28px 12px 24px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d5a2a;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.reach svg { flex: none; }
+.reach--line { background: transparent; color: #fff; }
+a.reach:hover { border-color: #1d5a2a; background: #1d5a2a; color: #fff; }
+a.reach:focus-visible { outline: 3px solid #1d5a2a; outline-offset: 4px; }
+@media (max-width: 760px) {
+  .contacts__links { flex-direction: column; width: min(320px, 100%); }
+}
+.contacts { gap: clamp(24px, 4.5vh, 42px); }
+.contacts__text {
+  max-width: 32em;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(18px, 1.8vw, 24px);
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 10px rgba(20, 70, 32, 0.7); /* щоб ромбики не заважали читати */
+}
+/* довга адреса пошти вміщається й на найвужчому телефоні */
+@media (max-width: 760px) {
+  .contacts__links { align-items: stretch; width: min(340px, 100%); }
+  .reach { gap: 10px; min-width: 0; padding-inline: 16px; font-size: min(4.5vw, 17px); }
+}
+/* пошта копіюється: адреса на мить змінюється на «Скопійовано!», ширина кнопки та сама */
+.reach__text { display: grid; }
+.reach__text > span { grid-area: 1 / 1; transition: opacity 0.2s ease; }
+.reach__done { text-align: center; opacity: 0; }
+.reach.is-copied { border-color: #fff; background: #fff; color: #1d5a2a; }
+.reach.is-copied .reach__text > span:first-child { opacity: 0; }
+.reach.is-copied .reach__done { opacity: 1; }
+
+/* ---------- Тло: градієнт закріплений на екрані, ромбики гортаються разом зі сторінкою ---------- */
+.sky {
+  position: fixed;
+  z-index: -2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh; /* на телефоні — найбільша висота екрана, без стрибків від рядка адреси */
+  pointer-events: none;
+}
+.page-dots {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* ---------- Віконце учасника: розповідь пунктами із зеленими ромбиками, як на тлі ---------- */
+.person__role { line-height: 1.15; }
+.person__bio {
+  display: grid;
+  gap: 11px;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.person__bio li { position: relative; padding-left: 22px; }
+.person__bio li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.48em;
+  width: 8px;
+  height: 8px;
+  background: var(--lime-dark);
+  transform: rotate(45deg);
+}
+.person__bio--empty li { padding-left: 0; }
+.person__bio--empty li::before { content: none; }
+/* цитата на всю ширину під фото й розповіддю */
+.person { width: min(860px, calc(100vw - 32px)); }
+.person__quote {
+  position: relative;
+  grid-column: 1 / -1;
+  margin: 4px 16px 16px;
+  padding: 18px 26px 20px 74px;
+  border-radius: 4px;
+  background: #e6efd3;
+  color: #1d5a2a;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+.person__quote[hidden] { display: none; }
+.person__quote::before {
+  content: "“";
+  position: absolute;
+  left: 20px;
+  top: 14px;
+  color: var(--lime-dark);
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: 72px;
+  line-height: 1;
+}
+/* з цитатою віконце вище, тому фото трохи нижче на зріст */
+@media (min-width: 761px) {
+  .person__photo { max-height: 390px; width: calc(100% - 16px); }
+  .person__text { padding-block: 26px 18px; }
+}
+@media (max-width: 760px) {
+  .person__quote { margin: 0 12px 12px; padding: 50px 18px 18px; font-size: 21px; }
+  .person__quote::before { left: 16px; top: 12px; font-size: 56px; }
+}
+.person__quote p { margin: 0; }
+.person__quote p + p { margin-top: 10px; }
+/* лапки підняті вгору: трохи виступають над краєм смужки з цитатою */
+.person__quote::before { top: -18px; }
+@media (max-width: 760px) {
+  .person__quote { margin-top: 6px; padding-top: 32px; }
+  .person__quote::before { top: -14px; }
+}
+
+/* ---------- «Долучитися»: Google Форма у віконці ---------- */
+.join {
+  width: min(720px, calc(100vw - 32px));
+  height: min(820px, calc(100vh - 32px));
+  height: min(820px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: #fbfaf5;
+  color: #23302a;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.join[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  animation: person-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.join::backdrop {
+  background: rgba(10, 40, 18, 0.55);
+  backdrop-filter: blur(3px);
+}
+.join__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 14px 24px;
+}
+.join__title {
+  margin: 0 auto 0 0;
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(19px, 3vw, 28px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--lime-dark);
+}
+.join__tab {
+  font-size: 14px;
+  color: #1d5a2a;
+  text-underline-offset: 3px;
+}
+.join__close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #23302a;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.join__close:hover { background: rgba(0, 0, 0, 0.06); }
+.join__body {
+  position: relative;
+  background: #e6efd3;
+}
+.join__body iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.join.is-ready iframe { opacity: 1; }
+.join__wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 26px;
+  color: #1d5a2a;
+}
+.join.is-ready .join__wait { visibility: hidden; }
+@media (max-width: 760px) {
+  .join { width: calc(100vw - 20px); height: calc(100vh - 20px); height: calc(100dvh - 20px); }
+  .join__head { padding: 10px 8px 10px 16px; }
+  .join__tab { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .join[open] { animation: none; }
+}
+.join__tab { white-space: nowrap; }
+.join__close:focus:not(:focus-visible) { outline: none; }
+@media (max-width: 760px) {
+  .join__title { font-size: 17px; }
+}

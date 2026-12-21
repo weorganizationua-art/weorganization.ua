@@ -97,10 +97,52 @@ function halftoneShade(y, marks) {
   return pts[pts.length - 1][1];
 }
 
+let dotsLayer = null; // шар ромбиків на всю висоту сторінки
+
+// ---------- Градієнт, що йде за нами ----------
+// Два шари закріплені на екрані: «перший екран» (світло біля «МИ») і «решта сторінок»
+// (темніше посередині, де текст). Поки гортаємо перший екран, один плавно переходить в інший.
+(function setupSky() {
+  if (!document.querySelector(".hero")) return;
+  const css = getComputedStyle(document.documentElement);
+  const light = hexToRgb(css.getPropertyValue("--lime").trim());
+  const dark = hexToRgb(css.getPropertyValue("--lime-dark").trim());
+  function layer(marks) {
+    const el = document.createElement("div");
+    el.className = "sky";
+    el.setAttribute("aria-hidden", "true");
+    const stops = [];
+    for (let p = 0; p <= 100; p += 4) {
+      const s = halftoneShade(p, marks);
+      stops.push(`rgb(${light.map((v, i) => Math.round(v + (dark[i] - v) * s)).join(",")}) ${p}%`);
+    }
+    el.style.backgroundImage = `linear-gradient(180deg, ${stops.join(",")})`;
+    return el;
+  }
+  // [висота екрана у %, темрява 0…1]
+  const page = layer([[-12, 0.42], [50, 0.93], [112, 0.42]]); // довгі м’які переходи на весь екран
+  const first = layer([[0, 1], [48, 0.12], [100, 0.75]]);
+  document.body.prepend(page, first);
+  function update() {
+    const t = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.8)));
+    first.style.opacity = 1 - t * t * (3 - 2 * t);
+  }
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+})();
+
 function drawHalftone() {
   const hero = document.querySelector(".hero");
   const about = document.querySelector(".about");
   if (!hero) return; // тло малюємо лише на сторінці з першим екраном
+  if (!dotsLayer) {
+    dotsLayer = document.createElement("div");
+    dotsLayer.className = "page-dots";
+    dotsLayer.setAttribute("aria-hidden", "true");
+    document.body.prepend(dotsLayer);
+  }
+  dotsLayer.style.height = "0"; // щоб старий шар не заважав виміряти висоту сторінки
 
   const width = document.documentElement.clientWidth;
   const height = document.documentElement.scrollHeight;
@@ -152,8 +194,8 @@ function drawHalftone() {
       const tRise = Math.min(Math.max(between + TT, tTop + vh * 0.45), tTop + tH * 0.65);
       const tFall = Math.max(tRise, tTop + tH - TT * 0.5); // темне тягнеться майже до самого низу
       marks.push([between, 0.3], [tRise, 0.9], [tFall, 0.9], [tTop + tH, 0.45]);
-      // «Проєкти», «Події» й «Опитування»: світліше під заголовком, темніше під папками та книжками
-      document.querySelectorAll(".projects, .events, .survey").forEach((s) => {
+      // «Проєкти», «Події», «Опитування» й «Контакти»: світліше під заголовком, темніше під папками та книжками
+      document.querySelectorAll(".projects, .events, .survey, .contacts").forEach((s) => {
         const top = s.offsetTop;
         const h = s.offsetHeight;
         const rise = top + Math.min(vh * 0.6, h * 0.45);
@@ -194,15 +236,8 @@ function drawHalftone() {
   const light = hexToRgb(css.getPropertyValue("--lime").trim());
   const dark = hexToRgb(css.getPropertyValue("--lime-dark").trim());
 
-  // 1) Плавний градієнт-основа: колір рядок за рядком від світлого до темного.
-  const grad = ctx.createLinearGradient(0, 0, 0, height);
-  for (let y = 0; y <= height; y += 24) {
-    const s = halftoneShade(y, marks);
-    const c = light.map((v, i) => Math.round(v + (dark[i] - v) * s));
-    grad.addColorStop(Math.min(y / height, 1), `rgb(${c[0]},${c[1]},${c[2]})`);
-  }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, width, height);
+  // 1) Плавний градієнт не малюємо на полотні: він закріплений на екрані й іде за нами
+  //    під час гортання (setupSky). На полотні лише сяйво й ромбики, що гортаються зі сторінкою.
 
   // М'яке світле сяйво навколо «МИ» — центр кола найсвітліший на екрані.
   if (miCenter) {
@@ -273,8 +308,9 @@ function drawHalftone() {
     ctx.fill();
   }
 
-  document.body.style.backgroundImage = `url(${canvas.toDataURL("image/png")})`;
-  document.body.style.backgroundSize = `${width}px ${height}px`;
+  dotsLayer.style.height = height + "px";
+  dotsLayer.style.backgroundImage = `url(${canvas.toDataURL("image/png")})`;
+  dotsLayer.style.backgroundSize = `${width}px ${height}px`;
 }
 
 // ---------- Вступ «Ми — команда…» на всю ширину ----------
@@ -376,6 +412,7 @@ window.addEventListener("resize", () => {
   const name = dlg.querySelector(".person__name");
   const role = dlg.querySelector(".person__role");
   const bio = dlg.querySelector(".person__bio");
+  const quote = dlg.querySelector(".person__quote");
 
   function open(card) {
     const img = card.querySelector(".member__photo img");
@@ -395,8 +432,27 @@ window.addEventListener("resize", () => {
     name.innerHTML = card.querySelector(".member__name").innerHTML; // ім'я зверху, прізвище знизу
     role.textContent = card.dataset.role || "";
     role.hidden = !card.dataset.role;
-    bio.textContent = card.dataset.bio || "Скоро тут з'явиться розповідь про цю людину.";
+    // кожен рядок data-quote — окремий абзац цитати
+    quote.replaceChildren(
+      ...(card.dataset.quote || "").split("\n").map((text) => {
+        const p = document.createElement("p");
+        p.textContent = text.trim();
+        return p;
+      })
+    );
+    quote.hidden = !card.dataset.quote;
+    // кожен рядок data-bio — окремий пункт списку
+    const facts = (card.dataset.bio || "").split("\n").map((s) => s.trim()).filter(Boolean);
+    bio.classList.toggle("person__bio--empty", !facts.length);
+    bio.replaceChildren(
+      ...(facts.length ? facts : ["Скоро тут з'явиться розповідь про цю людину."]).map((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        return li;
+      })
+    );
     dlg.showModal();
+    dlg.scrollTop = 0;
   }
 
   document.querySelectorAll(".member").forEach((card) => {
@@ -595,4 +651,177 @@ window.addEventListener("resize", () => {
   window.addEventListener("scroll", queue, { passive: true });
   window.addEventListener("resize", queue);
   window.addEventListener("load", queue);
+})();
+
+/* ---------- Куди переносить меню «Проєкти» й «Події» ----------
+   «Проєкти» — одразу на папки, без заголовка. «Події» — нижче, щоб першу книжку було видно цілою:
+   заголовок лишається вгорі, лише якщо книжка вміщається під ним. */
+(function sectionScrollMargins() {
+  function setup(section, target, place) {
+    if (!section || !target) return;
+    const title = section.querySelector(".team__title");
+    function update() {
+      const top = section.getBoundingClientRect().top;
+      const t = title.getBoundingClientRect();
+      const box = target.getBoundingClientRect();
+      // place повертає, на якій висоті екрана має опинитися верх папок чи книжки
+      const y = place(box.height, box.top - t.top, box.top - t.bottom);
+      section.style.scrollMarginTop = Math.round(y - (box.top - top)) + "px";
+    }
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("load", update);
+    if (document.fonts) document.fonts.ready.then(update);
+  }
+  const projects = document.querySelector("#projects");
+  const events = document.querySelector("#events");
+  setup(projects, projects && projects.querySelector(".folders"), (h, fromTitleTop, fromTitleBottom) =>
+    Math.max(12, Math.min((window.innerHeight - h) / 2, fromTitleBottom - 8))
+  );
+  setup(events, events && events.querySelector(".book"), (h, fromTitleTop) =>
+    fromTitleTop + 24 + h + 12 <= window.innerHeight
+      ? fromTitleTop + 24
+      : Math.max(12, Math.min((window.innerHeight - h) / 2, 40))
+  );
+})();
+
+/* ---------- Стрілочка внизу праворуч: меню сторінок ---------- */
+(function setupJump() {
+  const btn = document.querySelector(".to-top");
+  const menu = document.querySelector(".jump");
+  if (!btn || !menu) return;
+  const links = [...menu.querySelectorAll("a")];
+
+  // сторінка, яка зараз займає середину екрана
+  function markCurrent() {
+    let current = links[0];
+    links.forEach((a) => {
+      const s = a.hash.length > 1 && document.querySelector(a.hash);
+      if (s && s.getBoundingClientRect().top <= window.innerHeight / 2) current = a;
+    });
+    links.forEach((a) => (a === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  }
+  function toggle(open) {
+    if (open) markCurrent();
+    menu.classList.toggle("is-open", open);
+    btn.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+  }
+  const isOpen = () => menu.classList.contains("is-open");
+
+  function update() {
+    const shown = window.scrollY > window.innerHeight * 0.6;
+    btn.classList.toggle("is-shown", shown);
+    if (isOpen()) shown ? markCurrent() : toggle(false);
+  }
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+
+  btn.addEventListener("click", () => toggle(!isOpen()));
+  menu.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    toggle(false);
+    if (!a.hasAttribute("data-top")) return; // решту переносить саме посилання
+    e.preventDefault();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    // прибираємо #events тощо з адреси, щоб після оновлення сторінка відкрилася згори
+    history.replaceState(null, "", location.pathname + location.search);
+  });
+  // натиснули повз меню або Esc — закриваємо
+  document.addEventListener("pointerdown", (e) => {
+    if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) toggle(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !isOpen()) return;
+    toggle(false);
+    btn.focus();
+  });
+})();
+
+/* ---------- Пошта: натиснули — адреса скопіювалася ---------- */
+(function setupCopy() {
+  // запасний спосіб для старих браузерів і сторінок без https
+  function copyOld(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.readOnly = true;
+    area.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (err) {}
+    area.remove();
+    return ok;
+  }
+  document.querySelectorAll("[data-copy]").forEach((link) => {
+    const done = link.querySelector(".reach__done");
+    let timer;
+    link.addEventListener("click", async (e) => {
+      e.preventDefault();
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(link.dataset.copy);
+        ok = true;
+      } catch (err) {
+        ok = copyOld(link.dataset.copy);
+        link.focus({ preventScroll: true });
+      }
+      if (!ok) {
+        location.href = link.href; // скопіювати не вийшло — відкриваємо поштову програму
+        return;
+      }
+      done.textContent = "Скопійовано!";
+      link.classList.add("is-copied");
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        link.classList.remove("is-copied");
+        setTimeout(() => {
+          if (!link.classList.contains("is-copied")) done.textContent = "";
+        }, 250);
+      }, 2000);
+    });
+  });
+})();
+
+// ---------- «Долучитися»: Google Форма у віконці ----------
+// Посилання на форму — в index.html, в атрибуті data-join кнопки «Долучитися».
+// Форму завантажуємо лише після натиску; закрите віконце зберігає вже введений текст.
+(function setupJoin() {
+  const btn = document.querySelector("[data-join]");
+  const dlg = document.getElementById("join");
+  if (!btn || !dlg || typeof dlg.showModal !== "function") return;
+  const body = dlg.querySelector(".join__body");
+  let loaded = "";
+
+  btn.addEventListener("click", (e) => {
+    const url = btn.dataset.join.trim();
+    if (!url) return; // форми ще немає — звичайний перехід до «Про нас»
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (loaded !== url) {
+      loaded = url;
+      dlg.classList.remove("is-ready");
+      dlg.querySelector(".join__tab").href = url;
+      const old = body.querySelector("iframe");
+      if (old) old.remove();
+      const frame = document.createElement("iframe");
+      const src = new URL(url);
+      src.searchParams.set("embedded", "true");
+      frame.title = "Форма «Долучитися»";
+      frame.addEventListener("load", () => dlg.classList.add("is-ready"));
+      frame.src = src.href;
+      body.appendChild(frame);
+    }
+    dlg.showModal();
+  });
+
+  dlg.querySelector(".join__close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) dlg.close();
+  });
 })();
