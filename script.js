@@ -825,3 +825,16 @@ window.addEventListener("resize", () => {
     if (e.target === dlg) dlg.close();
   });
 })();
+
+// Сторінка може вирости вже після малювання тла (дозавантажились шрифти чи фото) —
+// тоді домальовуємо ромбики до самого низу.
+if ("ResizeObserver" in window) {
+  let growTimer;
+  new ResizeObserver(() => {
+    clearTimeout(growTimer);
+    growTimer = setTimeout(() => {
+      if (!dotsLayer) return;
+      if (Math.abs(document.body.offsetHeight - dotsLayer.offsetHeight) > 2) drawHalftone();
+    }, 200);
+  }).observe(document.body);
+}
