@@ -115,6 +115,7 @@ function drawHalftone() {
   let dotsGap = null; // [почали зникати, зникли, почали з'являтися, з'явилися]
   let booksFrom = Infinity; // нижче цієї висоти (сторінка «Команда») малюємо книжки
   let booksZone = 1;
+  let booksTo = Infinity; // звідси («Проєкти») знову ромбики
   const seal = document.querySelector(".seal");
   const sr = seal ? seal.getBoundingClientRect() : null;
   const miCenter = sr
@@ -147,10 +148,22 @@ function drawHalftone() {
       const tH = team.offsetHeight;
       // Довші, м'якші переходи, ніж на попередніх сторінках.
       const TT = vh * 0.9;
-      const between = Math.max(fallStart + TT * 0.6, tTop);
-      const tRise = Math.max(between + TT, tTop + vh * 0.45);
+      const between = Math.min(Math.max(fallStart + TT * 0.6, tTop), tTop + tH * 0.2);
+      const tRise = Math.min(Math.max(between + TT, tTop + vh * 0.45), tTop + tH * 0.65);
       const tFall = Math.max(tRise, tTop + tH - TT * 0.5); // темне тягнеться майже до самого низу
       marks.push([between, 0.3], [tRise, 0.9], [tFall, 0.9], [tTop + tH, 0.45]);
+      // «Проєкти», «Події» й «Опитування»: світліше під заголовком, темніше під папками та книжками
+      document.querySelectorAll(".projects, .events, .survey").forEach((s) => {
+        const top = s.offsetTop;
+        const h = s.offsetHeight;
+        const rise = top + Math.min(vh * 0.6, h * 0.45);
+        marks.push([rise, 0.9], [Math.max(rise, top + h - vh * 0.4), 0.9], [top + h, 0.45]);
+      });
+      // перехід книжки → ромбики ховається за фотострічкою
+      const film = document.querySelector(".film");
+      const projects = document.querySelector(".projects");
+      if (film) booksTo = film.offsetTop + film.offsetHeight / 2;
+      else if (projects) booksTo = projects.offsetTop;
       // тут замість ромбиків — маленькі розкриті книжки
       // перехід ромбики → книжки ховається під біжучими стрічками «Молодь для молоді» / «МИ»
       const rib = document.querySelector(".ribbons");
@@ -169,7 +182,9 @@ function drawHalftone() {
     marks.push([T, 0]);
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // телефони не малюють надто великі полотна, тому на довгій сторінці зменшуємо чіткість
+  const maxArea = width <= 760 ? 16e6 : 48e6;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(maxArea / (width * height)), 16000 / height);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
@@ -225,6 +240,8 @@ function drawHalftone() {
     let tb = (y - (booksFrom - booksZone)) / (2 * booksZone);
     tb = Math.min(1, Math.max(0, tb));
     tb = tb * tb * (3 - 2 * tb);
+    let te = Math.min(1, Math.max(0, (y - (booksTo - vh * 0.2)) / (vh * 0.4)));
+    tb *= 1 - te * te * (3 - 2 * te);
     const rd = r * (1 - tb); // ромбик
     const rb = r * tb; // книжка
     ctx.beginPath();
@@ -367,6 +384,8 @@ window.addEventListener("resize", () => {
     if (img) {
       const big = img.cloneNode();
       big.removeAttribute("loading");
+      // кадр у віконці: --dx/--dy — куди наближаємо, --dz — наскільки (задано в style картки)
+      ["--dx", "--dy", "--dz"].forEach((v) => big.style.setProperty(v, card.style.getPropertyValue(v)));
       photo.appendChild(big);
       photo.classList.remove("person__photo--empty");
     } else {
@@ -415,4 +434,165 @@ window.addEventListener("resize", () => {
   update();
   window.addEventListener("resize", update);
   window.addEventListener("load", update);
+})();
+
+// ---------- Папки з проєктами ----------
+// Відкрита папка лежить спереду (--d: 0), решта — за нею. Після натиску папки, що лежать
+// перед обраною, плавно з'їжджають униз і тануть, обрана стає на їхнє місце,
+// а вони так само плавно виринають уже позаду неї.
+(function setupFolders() {
+  const box = document.querySelector(".folders");
+  if (!box) return;
+  let order = [...box.querySelectorAll(".folder")];
+  let busy = false;
+  let next = null; // натиснули під час руху — перемкнемо одразу після нього
+  box.style.setProperty("--n", order.length);
+
+  const setOpen = (f, open) => {
+    f.querySelector("button").setAttribute("aria-expanded", String(open));
+    f.querySelector(".folder__body").setAttribute("aria-hidden", String(!open));
+  };
+  function place() {
+    order.forEach((f, d) => {
+      f.style.setProperty("--d", d);
+      f.style.setProperty("--z", 20 - d);
+      setOpen(f, d === 0);
+    });
+  }
+
+  async function open(f) {
+    if (busy) {
+      next = f;
+      return;
+    }
+    const i = order.indexOf(f);
+    if (i === 0) return;
+    const front = order.slice(0, i);
+    order = [f, ...front, ...order.slice(i + 1)];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      place();
+      return;
+    }
+    busy = true;
+    const peek = parseFloat(getComputedStyle(box).getPropertyValue("--peek"));
+    const at = (d, shift) => `translateY(${-d * peek + shift}px)`;
+
+    // 1) передні папки з'їжджають і тануть, обрана тим часом стає на місце
+    setOpen(f, true);
+    f.style.setProperty("--d", 0);
+    front.forEach((x) => (x.style.transition = "none"));
+    const out = front.map((x, d) =>
+      x.animate(
+        [{ transform: at(d, 0), opacity: 1 }, { transform: at(d, 70), opacity: 0 }],
+        { duration: 420, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "forwards" }
+      )
+    );
+    await Promise.allSettled(out.map((a) => a.finished));
+
+    // 2) поки їх не видно, кладемо їх назад — і вони виринають позаду
+    place();
+    const back = front.map((x, k) =>
+      x.animate(
+        [{ transform: at(k + 1, 30), opacity: 0 }, { transform: at(k + 1, 0), opacity: 1 }],
+        { duration: 420, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" }
+      )
+    );
+    out.forEach((a) => a.cancel());
+    await Promise.allSettled(back.map((a) => a.finished));
+    front.forEach((x) => (x.style.transition = ""));
+    busy = false;
+    if (next) {
+      const n = next;
+      next = null;
+      open(n);
+    }
+  }
+
+  order.forEach((f) => f.addEventListener("click", () => open(f)));
+  place();
+})();
+
+// ---------- Фотострічка ----------
+// Повторюємо кадри ще двічі, щоб плівка рухалася по колу без розривів (навіть на широких екранах).
+(function setupFilm() {
+  const track = document.querySelector(".film__track");
+  if (!track) return;
+  const frames = [...track.children];
+  track.style.setProperty("--frames", frames.length);
+  track.style.setProperty("--wides", frames.filter((f) => f.classList.contains("film__frame--wide")).length);
+  // копій стільки, щоб плівки вистачало на весь екран навіть із кількома фото (180 — найменший крок кадру)
+  const screenWidth = Math.max(window.innerWidth, screen.width, 2560) * 1.1;
+  const copies = Math.ceil(screenWidth / (frames.length * 180)) + 1;
+  for (let i = 0; i < copies; i++) {
+    frames.forEach((f) => {
+      const copy = f.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      track.appendChild(copy);
+    });
+  }
+  track.classList.add("is-running");
+})();
+
+/* ---------- Замкнена книжка: смикається при наведенні або дотику, але не відкривається ---------- */
+(function setupLockedBooks() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".closed-book").forEach((book) => {
+    const tug = () => book.classList.add("is-tugged");
+    book.addEventListener("pointerenter", tug);
+    book.addEventListener("click", tug);
+    // найдовше гойдається замок: коли він спинився, книжку можна смикнути знову
+    book.addEventListener("animationend", (e) => {
+      if (e.animationName === "lock-swing") book.classList.remove("is-tugged");
+    });
+  });
+})();
+
+/* ---------- Розповіді про країни: кнопка з data-story відкриває віконце з таким id ---------- */
+(function setupStories() {
+  document.querySelectorAll("[data-story]").forEach((btn) => {
+    const dlg = document.getElementById(btn.dataset.story);
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    btn.addEventListener("click", () => {
+      dlg.showModal();
+      dlg.scrollTop = 0;
+    });
+    dlg.querySelector(".story__close").addEventListener("click", () => dlg.close());
+    // клік по затемненню навколо віконця — теж закриває
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+  });
+})();
+
+/* ---------- Перехід «А що думаєш ти?»: кожна бульбашка вискакує у свій момент гортання ----------
+   Гортаємо вниз — бульбашки з'являються одна за одною, вертаємося вгору — так само ховаються. */
+(function setupAsk() {
+  const ask = document.querySelector(".ask");
+  if (!ask || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const items = [...ask.querySelectorAll(".ask__row")].flatMap((row) =>
+    [...row.children].map((el, i) => ({ el, row, i }))
+  );
+  let queued = false;
+  function update() {
+    queued = false;
+    const vh = window.innerHeight;
+    const narrow = window.innerWidth <= 960; // бульбашки одна під одною
+    items.forEach(({ el, row, i }) => {
+      // місце в розкладці, без зсуву від самої анімації
+      const y = row.getBoundingClientRect().top + el.offsetTop - row.offsetTop;
+      const line = vh * (0.86 - (narrow ? 0 : i * 0.06));
+      if (y < line) el.classList.add("is-in");
+      else if (y > line + 24) el.classList.remove("is-in"); // запас, щоб не блимало на межі
+    });
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }
+  ask.classList.add("is-live");
+  update();
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  window.addEventListener("load", queue);
 })();

@@ -19,7 +19,7 @@
       <a href="#team">Команда</a>
       <a href="#projects">Проєкти</a>
       <a href="#events">Події</a>
-      <a href="#news">Новини</a>
+      <a href="#survey">Опитування</a>
       <a href="#contacts">Контакти</a>
     </nav>
   </header>
@@ -106,7 +106,7 @@
       <div class="team__inner">
         <h2 class="team__title" id="team-title">Команда</h2>
         <ul class="team__grid">
-          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 58%; --fy: 55%">
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 58%; --fy: 55%; --dx: 65%; --dy: 53%; --dz: 1.7">
             <div class="member__card">
             <div class="member__photo">
               <img src="images/team/anastasiia-drabynko.jpg" alt="Анастасія Драбинко" loading="lazy" width="1333" height="2000" />
@@ -117,7 +117,7 @@
             </div>
             </div>
           </li>
-          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 50%; --fy: 52%">
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 50%; --fy: 52%; --dx: 42%; --dy: 52%; --dz: 1.6">
             <div class="member__card">
             <div class="member__photo">
               <img src="images/team/anna-rudenko.jpg" alt="Анна Руденко" loading="lazy" width="854" height="1280" />
@@ -128,7 +128,7 @@
             </div>
             </div>
           </li>
-          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 46%; --fy: 40%; --zoom: 1.75">
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 46%; --fy: 40%; --zoom: 1.75; --dx: 40%; --dy: 45%; --dz: 1.9">
             <div class="member__card">
             <div class="member__photo">
               <img src="images/team/solomiia-taranenko.jpg" alt="Соломія Тараненко" loading="lazy" width="854" height="1280" />
@@ -139,7 +139,7 @@
             </div>
             </div>
           </li>
-          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 40%; --fy: 38%; --zoom: 1.6">
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 40%; --fy: 38%; --zoom: 1.6; --dx: 23%; --dy: 40%; --dz: 1.75">
             <div class="member__card">
             <div class="member__photo">
               <img src="images/team/oleksandr-voronov.png" alt="Олександр Воронов" loading="lazy" width="853" height="1280" />
@@ -150,13 +150,13 @@
             </div>
             </div>
           </li>
-          <li class="member" tabindex="0" role="button" data-role="" data-bio="">
+          <li class="member" tabindex="0" role="button" data-role="" data-bio="" style="--fx: 47%; --fy: 45%; --zoom: 1; --dx: 50%; --dy: 30%; --dz: 1">
             <div class="member__card">
-            <div class="member__photo member__photo--empty" aria-hidden="true">
-              <span>Т</span><!-- фото ще немає: замініть на <img src="images/team/…jpg" alt="…" /> -->
+            <div class="member__photo">
+              <img src="images/team/taisiia-pavlenko.jpg" alt="Таїсія Павленко" loading="lazy" width="959" height="1280" />
             </div>
             <div class="member__info">
-              <p class="member__name">Таїсія</p>
+              <p class="member__name">Таїсія<br />Павленко</p>
               <p class="member__role"><!-- роль --></p>
             </div>
             </div>
@@ -164,6 +164,290 @@
         </ul>
       </div>
     </section>
+
+    <!-- ---------- Фотострічка ----------
+         Кіноплівка, що повільно рухається; script.js сам повторює кадри по колу.
+         Нове фото — ще один <li class="film__frame"> з <img>; object-position вибирає видиму частину.
+         Для горизонтального фото додайте клас film__frame--wide. -->
+    <section class="film" aria-label="Фото з наших подій">
+      <div class="film__strip">
+        <ul class="film__track">
+          <li class="film__frame"><img src="images/film/team-1.jpg?v=3" alt="Троє з команди «МИ» сміються, сидячи поруч" style="object-position: 50% 92%" /></li>
+          <li class="film__frame film__frame--wide"><img src="images/film/team-4.jpg?v=3" alt="Двоє з команди «МИ» працюють: одна людина пише в блокноті, інша — за ноутбуком" /></li>
+          <li class="film__frame"><img src="images/film/team-2.jpg?v=3" alt="Четверо з команди «МИ» у чорних піджаках" style="object-position: 50% 32%" /></li>
+          <li class="film__frame film__frame--wide"><img src="images/film/team-5.jpg?v=3" alt="Команда «МИ» дуріє під час фотосесії з книжками й ноутбуком" /></li>
+          <li class="film__frame"><img src="images/film/team-3.jpg?v=3" alt="Команда «МИ» за роботою: фотоапарат, телефон, ноутбук і книжка" style="object-position: 50% 0" /></li>
+          <li class="film__frame film__frame--wide"><img src="images/film/team-6.jpg?v=3" alt="Команда «МИ» жартує з книжками, на аркуші напис «ГО МИ»" /></li>
+          <li class="film__frame"><img src="images/film/team-7.jpg?v=3" alt="Четверо з команди «МИ» дивляться згори в камеру" style="object-position: 50% 17%" /></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ---------- Проєкти: папки-справи ----------
+         Новий проєкт — ще один <article class="folder"> з наступним --i; кількість папок рахує script.js.
+         Фото: замініть <span>…</span> у .folder__photo на <img src="images/projects/….jpg" alt="…" />. -->
+    <section class="projects" id="projects" aria-labelledby="projects-title">
+      <h2 class="team__title" id="projects-title">Проєкти</h2>
+      <div class="folders">
+        <article class="folder" style="--i: 0">
+          <h3 class="folder__tab"><button type="button">Проєкт 1</button></h3>
+          <div class="folder__body">
+            <div class="folder__cards">
+              <button class="folder__card" type="button" data-story="story-estonia"><span class="folder__tape"></span><span class="folder__print"><span class="folder__tape folder__tape--low"></span><img src="images/projects/samovriaduvannia-estonia.jpg" alt="Читати про шкільне самоврядування в Естонії" /><span class="folder__caption" aria-hidden="true">Естонія</span></span></button>
+              <button class="folder__card" type="button" data-story="story-netherlands"><span class="folder__tape"></span><span class="folder__print"><span class="folder__tape folder__tape--low"></span><img src="images/projects/samovriaduvannia-netherlands.jpg" alt="Читати про шкільне самоврядування в Нідерландах" /><span class="folder__caption" aria-hidden="true">Нідерланди</span></span></button>
+              <button class="folder__card" type="button" data-story="story-germany"><span class="folder__tape"></span><span class="folder__print"><span class="folder__tape folder__tape--low"></span><img src="images/projects/samovriaduvannia-germany.jpg" alt="Читати про шкільне самоврядування в Німеччині" /><span class="folder__caption" aria-hidden="true">Німеччина</span></span></button>
+              <p class="folder__hint">Натисніть на картинку, щоб почитати</p>
+            </div>
+            <div class="folder__sheet">
+              <p class="folder__name">Шкільне самоврядування в&nbsp;різних країнах</p>
+              <p class="folder__text">Досліджуємо, як учні впливають на рішення у школах Естонії, Нідерландів і Німеччини, та розповідаємо про це.</p>
+              <p class="folder__text">Прагнемо, щоб і в українських школах голос учнів мав справжнє значення.</p>
+              <div class="folder__more">
+                <p>Хочете дізнатися більше?</p>
+                <a class="insta" href="https://www.instagram.com/we.porganization/" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" /></svg>
+                  Інші країни в&nbsp;Instagram
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="folder" style="--i: 1">
+          <h3 class="folder__tab"><button type="button">Проєкт 2</button></h3>
+          <div class="folder__body folder__body--soon">
+            <p class="folder__soon">Скоро буде</p>
+          </div>
+        </article>
+        <article class="folder" style="--i: 2">
+          <h3 class="folder__tab"><button type="button">Проєкт 3</button></h3>
+          <div class="folder__body folder__body--soon">
+            <p class="folder__soon">Скоро буде</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- Події: розкриті книжки ----------
+         Нова подія — ще один <article class="book">. Фото: замініть <span>…</span> на <img … />. -->
+    <section class="events" id="events" aria-labelledby="events-title">
+      <h2 class="team__title" id="events-title">Події</h2>
+      <div class="books">
+        <article class="book">
+          <span class="book__spine" aria-hidden="true"></span>
+          <div class="book__page book__page--left">
+            <p class="book__label">Подія 1</p>
+            <div class="book__photo book__photo--poster"><img src="images/events/making-links.jpg" alt="Афіша події Making Links з Дариною Іванко" loading="lazy" /></div>
+          </div>
+          <div class="book__page book__page--right">
+            <p class="book__date">25 квітня, 13:30<br />«Культ Мотив»</p>
+            <h3 class="book__name">Making Links</h3>
+            <p class="book__text"><b>Івент з Дариною Іванко.</b> Гово&shy;рили про те, що шко&shy;ла&nbsp;— це ціліс&shy;на сис&shy;тема, де учні, адмі&shy;ніс&shy;тра&shy;ція, само&shy;вряду&shy;вання та зов&shy;нішні парт&shy;нери взаємо&shy;пов’я&shy;зані між собою.</p>
+            <p class="book__partner">Разом із Лігою молодіжних рад</p>
+          </div>
+        </article>
+        <!-- події ще не було — книжка закрита; коли відбудеться, замініть на <article class="book"> як вище -->
+        <article class="closed-book">
+          <span class="closed-book__spine" aria-hidden="true"></span>
+          <span class="closed-book__strap" aria-hidden="true"></span>
+          <div class="closed-book__cover">
+            <h3 class="closed-book__name">Подія 2</h3>
+            <p class="closed-book__note">у розробці</p>
+            <span class="closed-book__clasp" aria-hidden="true"><span class="closed-book__lock"></span></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- Перехід між «Подіями» й «Опитуванням»: коротка розмова ---------- -->
+    <section class="ask" aria-label="А що думаєш ти?">
+      <div class="ask__inner">
+        <div class="ask__row">
+          <p class="ask__bubble">Які події потрібні?</p>
+          <p class="ask__bubble ask__bubble--right">Чи чують тебе у школі?</p>
+        </div>
+        <div class="ask__row ask__row--middle">
+          <p class="ask__bubble">Куди хочеться прийти?</p>
+          <p class="ask__question">А що думаєш ти?</p>
+          <p class="ask__bubble ask__bubble--right">Що заважає діяти?</p>
+        </div>
+        <div class="ask__row">
+          <p class="ask__bubble">Хто має вирішувати?</p>
+          <p class="ask__bubble ask__bubble--right">Що змінити у школі?</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Опитування, які ми проводили серед молоді: планшет зі списком ----------
+         Щоб додати посилання, замініть <span class="survey__item">…</span> на
+         <a class="survey__item" href="посилання" target="_blank" rel="noopener"><span><small>Опитування N</small> Назва</span> <span class="survey__go">Пройти</span></a> -->
+    <section class="survey" id="survey" aria-labelledby="survey-title">
+      <h2 class="team__title" id="survey-title">Опитування</h2>
+      <div class="clipboard">
+        <span class="clipboard__clip" aria-hidden="true"></span>
+        <div class="clipboard__paper">
+          <h3 class="survey__name">Що думає молодь?</h3>
+          <p class="survey__text">Опитування, які ми проводили серед молоді.</p>
+          <ul class="survey__list">
+            <li><a class="survey__item" href="https://docs.google.com/forms/d/e/1FAIpQLSdIZ55AxO6-DkdgxERF0iiNx-o-zrgtGpQiiE8G4Y4BqEyZAA/viewform" target="_blank" rel="noopener"><span><small>Опитування 1</small> Шкільне самоврядування<span class="survey__about">Як наразі працює шкільне самоврядування? Що реально ефективно, які є труднощі та що потребує уваги?</span></span> <span class="survey__go">Пройти</span></a></li>
+            <li><a class="survey__item" href="https://docs.google.com/forms/d/e/1FAIpQLSeFjCm0XG4u4tAn6fAK5SQe4Y6V1WAyBvVFyDYA1SIkNeXhbA/viewform" target="_blank" rel="noopener"><span><small>Опитування 2</small> Які заходи потрібні сучасній молоді?</span> <span class="survey__go">Пройти</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Розповіді про країни (Проєкт 1) ----------
+         Відкриваються натисканням на картинку з data-story="…" (script.js). -->
+    <dialog class="story" id="story-estonia" aria-labelledby="story-estonia-title">
+      <button class="story__close" type="button" aria-label="Закрити">×</button>
+      <figure class="story__cover">
+        <img src="images/projects/photo-estonia.jpg?v=2" alt="Старе місто Таллінна: церква святого Олафа й червоні дахи" style="object-position: 40% 30%" />
+        <figcaption>Фото: <a href="https://commons.wikimedia.org/wiki/File:Tallinn_asv2022-04_img08_StOlaf_Church.jpg" target="_blank" rel="noopener">A.Savin</a></figcaption>
+      </figure>
+      <div class="story__text">
+        <p class="story__kicker">Шкільне самоврядування</p>
+        <h3 class="story__title" id="story-estonia-title">Естонія</h3>
+        <p class="story__lead">Як учні можуть представляти свої інтереси від школи до державного рівня?</p>
+
+        <h4>Як працює учнівське представництво</h4>
+        <ul>
+          <li>Представляє <b>думку учнів</b> перед адміністрацією школи.</li>
+          <li>Подає <b>пропозиції</b> щодо покращення шкільного середовища та навчального процесу.</li>
+          <li>Бере участь у <b>вирішенні питань</b>, які стосуються учнів.</li>
+          <li><b>Співпрацює</b> з іншими учнівськими представництвами та організаціями.</li>
+        </ul>
+        <p class="story__fact">В Естонії учні можуть брати участь у розробці правил внутрішнього розпорядку школи. Це означає, що правила створюються не «для учнів», а <b>разом з учнями</b>.</p>
+
+        <h4>EÕEL — голос учнів на рівні країни</h4>
+        <p><b>Eesti Õpilasesinduste Liit (EÕEL)</b> об'єднує учнівські представництва шкіл по всій Естонії.</p>
+        <ul>
+          <li>Представляє <b>інтереси учнів</b> у відносинах із державними установами.</li>
+          <li>Бере активну участь у <b>формуванні освітньої політики</b>.</li>
+          <li>Представляє естонських учнів на національному та міжнародному рівнях.</li>
+        </ul>
+        <p class="story__fact">EÕEL заснували самі представники учнівських рад у <b>1998 році</b>.</p>
+
+        <h4>Від школи — до місцевої влади</h4>
+        <p>В Естонії працюють молодіжні дорадчі органи при місцевих самоврядуваннях. Молодь може:</p>
+        <ul>
+          <li><b>представляти</b> свою позицію;</li>
+          <li>зустрічатися з <b>представниками влади</b>;</li>
+          <li>брати участь у роботі <b>комісій та робочих груп</b>;</li>
+          <li><b>подавати пропозиції</b> щодо питань, які стосуються молоді.</li>
+        </ul>
+        <p>Тобто участь молоді може виходити далеко за межі самої школи.</p>
+
+        <h4>Маленькі рішення — великі зміни</h4>
+        <p>Шкільне самоврядування в Естонії доводить: коли молодь має можливість висловлюватися та діяти — школа стає кращою для всіх.</p>
+        <ul>
+          <li><b>Розвиває лідерство</b> та відповідальність у молоді.</li>
+          <li>Допомагає будувати <b>довіру та співпрацю</b> між учнями й адміністрацією.</li>
+          <li>Робить школу комфортнішою, сучаснішою та цікавішою <b>для кожного</b>.</li>
+          <li>Виховує активних громадян, які <b>змінюють</b> своє середовище вже сьогодні.</li>
+        </ul>
+      </div>
+    </dialog>
+
+    <dialog class="story" id="story-netherlands" aria-labelledby="story-netherlands-title">
+      <button class="story__close" type="button" aria-label="Закрити">×</button>
+      <figure class="story__cover">
+        <img src="images/projects/photo-netherlands.jpg" alt="Канали й черепичні дахи міста Делфт" style="object-position: 50% 60%" />
+        <figcaption>Фото: <a href="https://commons.wikimedia.org/wiki/File:Delft_Blick_von_der_Nieuwe_Kerk_auf_die_Grachten_6.jpg" target="_blank" rel="noopener">Zairon</a></figcaption>
+      </figure>
+      <div class="story__text">
+        <p class="story__kicker">Шкільне самоврядування</p>
+        <h3 class="story__title" id="story-netherlands-title">Нідерланди</h3>
+        <p class="story__lead">У Нідерландах учні мають реальні можливості впливати на рішення у школі та в освіті на рівні країни.</p>
+
+        <h4>LAKS — голос школярів на рівні країни</h4>
+        <p><b>LAKS (Landelijk Aktie Komitee Scholieren)</b> — національна організація, створена школярами для школярів.</p>
+        <ul>
+          <li>Представляє інтереси майже <b>1 мільйона школярів</b> Нідерландів.</li>
+          <li>Працює зі школами, політиками, ЗМІ та іншими організаціями, щоб голос учнів був почутий у питаннях освіти.</li>
+          <li>Учнівські ради можуть бути <b>членами LAKS</b> і брати участь у його роботі.</li>
+        </ul>
+        <p class="story__fact">LAKS робить усе, щоб учні мали можливість впливати на освіту не лише у своїй школі, а й у всій країні.</p>
+
+        <h4>MR — коли голос учня має значення</h4>
+        <p><b>MR (Medezeggenschapsraad)</b> — офіційна рада участі в школі, де учні, батьки та працівники школи разом впливають на важливі рішення. MR може:</p>
+        <ul>
+          <li>висловлювати <b>позицію</b> щодо важливих рішень у школі;</li>
+          <li>у визначених законом питаннях — <b>погоджувати або не погоджувати</b> рішення керівництва школи;</li>
+          <li>подавати власні <b>пропозиції</b> та ініціативи;</li>
+          <li>слідкувати за тим, щоб <b>інтереси учнів</b> були враховані у шкільній політиці.</li>
+        </ul>
+        <p class="story__fact">Саме через MR участь учнів має <b>юридично визначені механізми впливу</b> на життя школи.</p>
+
+        <h4>Як учні впливають на шкільне життя</h4>
+        <p>Завдяки учнівській раді та участі в MR школярі можуть реально змінювати те, що їх оточує щодня.</p>
+        <ul>
+          <li><b>Шкільне середовище.</b> Учні пропонують ідеї щодо облаштування класів, зон відпочинку, безпеки та чистоти.</li>
+          <li><b>Харчування.</b> Учні можуть висловлювати думку щодо меню в їдальні та якості харчування.</li>
+          <li><b>Позашкільна діяльність.</b> Учні ініціюють гуртки, заходи, проєкти та шкільні свята.</li>
+          <li><b>Правила та політики школи.</b> Учні беруть участь в обговоренні шкільних правил та важливих рішень, які їх стосуються.</li>
+        </ul>
+
+        <h4>Лідерство сьогодні — вплив завтра</h4>
+        <p>Участь у шкільному самоврядуванні дає учням цінні навички, які знадобляться в майбутньому.</p>
+        <ul>
+          <li><b>Відповідальність.</b> Учні беруть на себе реальні завдання і вчаться доводити справи до кінця.</li>
+          <li><b>Комунікація.</b> Вміння висловлювати свою думку, слухати інших і знаходити рішення разом.</li>
+          <li><b>Критичне мислення.</b> Аналіз проблем, пошук ідей та оцінка наслідків рішень.</li>
+          <li><b>Лідерські якості.</b> Досвід роботи в команді, організація проєктів і мотивація інших.</li>
+        </ul>
+        <p class="story__fact">Шкільне самоврядування в Нідерландах — це не просто традиція, а дієвий спосіб формувати <b>активних і свідомих</b> громадян.</p>
+      </div>
+    </dialog>
+
+    <dialog class="story" id="story-germany" aria-labelledby="story-germany-title">
+      <button class="story__close" type="button" aria-label="Закрити">×</button>
+      <figure class="story__cover">
+        <img src="images/projects/photo-germany.jpg" alt="Старе місто Ротенбург-об-дер-Таубер" style="object-position: 35% 20%" />
+        <figcaption>Фото: <a href="https://commons.wikimedia.org/wiki/File:Rothenburg_ob_der_Tauber_Siebersturm-20130816-RM-155614.jpg" target="_blank" rel="noopener">Reinhold Möller</a></figcaption>
+      </figure>
+      <div class="story__text">
+        <p class="story__kicker">Шкільне самоврядування</p>
+        <h3 class="story__title" id="story-germany-title">Німеччина</h3>
+        <p class="story__lead">Як учні отримують реальний голос у школі?</p>
+
+        <h4>З чого все почалося</h4>
+        <p>Після Другої світової війни в школах почали створювати перші учнівські представництва — як частину демократизації шкільного життя. У <b>1945 році</b> вони тільки починали з'являтися, і їхня робота спочатку полягала у:</p>
+        <ul>
+          <li>допомозі в догляді за школою;</li>
+          <li>підтримці та допомозі молодшим учням;</li>
+          <li>організації спортивних та творчих активностей.</li>
+        </ul>
+        <p>Але поступово роль учнів змінювалася — від допомоги школі до реальної участі в її житті та прийнятті рішень.</p>
+
+        <h4>SMV — голос учнів</h4>
+        <p><b>Schülermitverantwortung / Schülervertretung</b> — система, через яку учні представляють свої інтереси та беруть участь у шкільному житті.</p>
+        <ul>
+          <li>У кожному класі обирають <b>Klassensprecher</b> — представників класу.</li>
+          <li>Вони збираються разом та обговорюють проблеми й пропозиції учнів.</li>
+          <li>Представники можуть обирати <b>Schülersprecher</b> — учнівських спікерів школи.</li>
+        </ul>
+
+        <h4>Учні обирають своїх представників</h4>
+        <p><b>Schülersprecher</b> — це не просто «староста школи». Учнівські спікери:</p>
+        <ul>
+          <li>передають адміністрації <b>ідеї та проблеми учнів</b>;</li>
+          <li>можуть представляти учнів у <b>конфліктних ситуаціях</b>;</li>
+          <li>беруть участь у роботі <b>шкільних органів</b> разом із вчителями та батьками;</li>
+          <li>можуть ініціювати <b>проєкти та зміни</b> у шкільному житті.</li>
+        </ul>
+
+        <h4>Учні можуть впливати на рішення</h4>
+        <p>Учні беруть участь у <b>шкільному форумі</b>, де разом працюють учні, вчителі, батьки та адміністрація. Там можуть обговорювати правила школи, організацію перерв, шкільні заходи та розвиток школи.</p>
+        <p class="story__fact">Учні мають <b>право подавати пропозиції</b> та вносити питання на розгляд.</p>
+
+        <h4>Їхній голос має справжнє значення</h4>
+        <p>Ідеї учнів допомагають робити школу кращою та комфортнішою для всіх.</p>
+        <ul>
+          <li>Учні розвивають <b>лідерські якості та відповідальність</b>.</li>
+          <li>Школа стає місцем, де кожен може <b>бути почутим</b>.</li>
+          <li>Спільні рішення створюють <b>краще майбутнє</b> для всіх.</li>
+        </ul>
+      </div>
+    </dialog>
 
     <!-- віконце з інформацією про учасника; заповнює script.js -->
     <dialog class="person" id="person" aria-labelledby="person-name">

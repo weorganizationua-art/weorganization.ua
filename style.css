@@ -1041,7 +1041,7 @@ main {
   right: auto;
 }
 
-.member:nth-child(5n + 1)::before, .member:nth-child(5n + 1):hover::before { transform: rotate(-4deg); }
+.member:nth-child(5n + 1)::before, .member:nth-child(5n + 1):hover::before { transform: rotate(-3deg); }
 .member:nth-child(5n + 2)::before, .member:nth-child(5n + 2):hover::before { transform: rotate(3deg); }
 .member:nth-child(5n + 3)::before, .member:nth-child(5n + 3):hover::before { transform: rotate(-2deg); }
 .member:nth-child(5n + 4)::before, .member:nth-child(5n + 4):hover::before { transform: rotate(4deg); }
@@ -1367,4 +1367,1517 @@ main {
     0 2px 4px rgba(10, 45, 18, 0.45),
     0 6px 16px rgba(10, 45, 18, 0.45),
     0 12px 34px rgba(10, 45, 18, 0.35);
+}
+
+/* на телефоні першою йде Соломія, далі — всі інші; картки й далі чергуються ліворуч-праворуч */
+@media (max-width: 760px) {
+  .member:nth-child(3) {
+    order: -1;
+  }
+  .member:nth-child(1) {
+    align-self: flex-end;
+  }
+  .member:nth-child(2) {
+    align-self: flex-start;
+  }
+}
+
+/* на телефоні напис «КОМАНДА» і нахилені картки повністю вміщаються в екран */
+@media (max-width: 760px) {
+  .team__title {
+    font-size: min(11.5vw, 72px);
+  }
+  .member:nth-child(2) {
+    margin-left: 8px;
+  }
+  .member:nth-child(4) {
+    margin-right: 18px;
+  }
+}
+
+/* на телефоні картка не стрибає з місця, коли її торкаються; фото у віконці не вище за екран */
+@media (max-width: 760px) {
+  .member:nth-child(even):hover {
+    transform: rotate(var(--hang));
+  }
+  .member:nth-child(2):hover {
+    align-self: flex-start;
+  }
+  .person__photo {
+    aspect-ratio: auto;
+    height: min(55vh, calc(100vw - 56px));
+  }
+}
+
+/* у віконці людина займає більшу частину кадру, а не білий фон */
+.person__photo img {
+  object-position: var(--dx, 50%) var(--dy, 30%);
+  transform: scale(var(--dz, 1));
+  transform-origin: var(--dx, 50%) var(--dy, 30%);
+}
+
+/* на телефоні фото у віконці менше, завжди вертикальне й менш наближене — голова не обрізається */
+@media (max-width: 760px) {
+  .person__photo {
+    width: min(72%, 45vh);
+    height: auto;
+    aspect-ratio: 0.86;
+    margin: 18px auto 0;
+  }
+  .person__photo img {
+    transform: scale(calc(1 + (var(--dz, 1) - 1) * 0.6));
+  }
+}
+
+/* ---------- Проєкти: папки-справи ---------- */
+.projects,
+.events {
+  padding: clamp(64px, 11vh, 120px) var(--gutter) clamp(48px, 9vh, 100px);
+}
+
+.folders {
+  --n: 3;
+  --peek: 34px; /* наскільки визирає кожна папка ззаду */
+  --tab-h: 44px;
+  display: grid;
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding-top: calc(var(--tab-h) + (var(--n) - 1) * var(--peek));
+}
+
+.folder {
+  --d: var(--i);
+  --paper: #ecdcae;
+  --on: #23302a;
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: calc(20 - var(--d));
+  display: flex;
+  min-width: 0;
+  transform: translateY(calc(var(--d) * var(--peek) * -1));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+  cursor: pointer;
+}
+.folder:nth-child(3n + 2) { --paper: #b6f23c; --on: #1d5a2a; }
+.folder:nth-child(3n + 3) { --paper: #1d5a2a; --on: #ffffff; }
+
+.folder__tab {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: calc(14px + var(--i) * min(210px, (100% - 28px) / var(--n)));
+  width: min(210px, (100% - 28px) / var(--n));
+  height: var(--tab-h);
+  margin: 0;
+}
+.folder__tab button {
+  width: 100%;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--paper);
+  color: var(--on);
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.folder__tab button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.folder__tab button:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+
+.folder__body {
+  flex: 1;
+  min-width: 0;
+  min-height: clamp(300px, calc(100vh - 380px), 460px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 52px);
+  padding: clamp(18px, 3vw, 40px);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.06)), var(--paper);
+  box-shadow: 0 -2px 8px rgba(10, 45, 18, 0.16), 0 18px 40px rgba(10, 45, 18, 0.28);
+}
+
+/* знімок у папці, пришпилений скріпкою */
+.folder__photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 100%;
+  padding: 10px;
+  background: #fbfaf5;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  transform: rotate(-3deg);
+}
+.folder__photo::after {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: 16%;
+  width: 20px;
+  height: 56px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 56' fill='none' stroke='%23707a76' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 16v27a5 5 0 0 0 10 0V10a7 7 0 0 0-13 0v35a8.5 8.5 0 0 0 16.500 0V18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.folder__photo img,
+.folder__photo span,
+.book__photo img,
+.book__photo span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.folder__photo span,
+.book__photo span {
+  border: 2px dashed #8fae7a;
+  background: #dfead2;
+  color: #2a6335;
+  font-size: 15px;
+  text-align: center;
+}
+
+.folder__sheet {
+  padding: clamp(20px, 3vw, 36px);
+  background: #fbfaf5;
+  color: #23302a;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transform: rotate(0.8deg);
+}
+.folder__name,
+.book__name {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1.1;
+  color: var(--lime-dark);
+  overflow-wrap: anywhere;
+}
+.folder__text,
+.book__text {
+  margin: 14px 0 0;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.5;
+}
+
+.folder.is-pulled { animation: folder-pull 0.55s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes folder-pull {
+  from { transform: translateY(calc(var(--peek) * -3)) rotate(-1.5deg); }
+}
+
+/* ---------- Події: розкриті книжки ---------- */
+.books {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: clamp(36px, 4vw, 64px);
+  width: min(1240px, 100%);
+  margin: 0 auto;
+}
+
+.book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: clamp(320px, 27vw, 420px);
+  padding: 12px;
+  border-radius: 8px;
+  background: #1d5a2a; /* обкладинка */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 22px 44px rgba(10, 45, 18, 0.38);
+  color: #23302a;
+  perspective: 1600px;
+  transform: rotate(-1.2deg);
+}
+.book:nth-child(even) { transform: rotate(1.2deg); }
+
+/* стос сторінок під верхньою */
+.book::before {
+  content: "";
+  position: absolute;
+  inset: 12px 8px 8px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(180deg, #e9e5d6 0 1px, #fbfaf5 1px 3px);
+}
+
+.book__page {
+  position: relative;
+  min-width: 0;
+  padding: clamp(18px, 2vw, 28px);
+  background-color: #fbfaf5;
+}
+/* сторінки вигинаються до корінця */
+.book__page--left {
+  border-radius: 4px 0 0 4px;
+  background-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 72%, rgba(60, 50, 20, 0.08) 90%, rgba(60, 50, 20, 0.3));
+}
+.book__page--right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 0 4px 4px 0;
+  background-image: linear-gradient(270deg, rgba(0, 0, 0, 0) 72%, rgba(60, 50, 20, 0.08) 90%, rgba(60, 50, 20, 0.3));
+  transform-origin: 0 50%;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.book__photo { height: 100%; }
+.book__date {
+  margin: 0 0 8px;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 24px;
+  color: #4b5a52;
+}
+.book__name { font-size: clamp(20px, 2vw, 28px); }
+
+/* при наведенні права сторінка трохи піднімається, ніби її гортають */
+@media (hover: hover) {
+  .book:hover .book__page--right { transform: rotateY(-16deg); }
+}
+
+@media (max-width: 760px) {
+  .folders { --peek: 26px; --tab-h: 40px; }
+  .folder__tab button { padding: 0 8px; font-size: 20px; }
+  .folder__body { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 32px 20px 24px; }
+  /* на телефоні книжка розгортається вгору-вниз, як блокнот */
+  .book { grid-template-columns: minmax(0, 1fr); }
+  .book__page--left {
+    height: 230px;
+    border-radius: 4px 4px 0 0;
+    background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 78%, rgba(60, 50, 20, 0.25));
+  }
+  .book__page--right {
+    padding-top: 30px;
+    border-radius: 0 0 4px 4px;
+    background-image: linear-gradient(0deg, rgba(0, 0, 0, 0) 82%, rgba(60, 50, 20, 0.25));
+  }
+  .book:hover .book__page--right { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder, .book__page--right { transition: none; }
+  .folder.is-pulled { animation: none; }
+}
+
+/* вміст папок, що лежать позаду, не визирає з-за передньої */
+.folder__photo,
+.folder__sheet {
+  transition: visibility 0s;
+}
+.folder__body[aria-hidden="true"] > * {
+  visibility: hidden;
+  transition-delay: 0.3s;
+}
+
+.events {
+  min-height: 100vh;
+}
+
+/* ---------- Фотострічка (кіноплівка) ---------- */
+.film {
+  padding: clamp(12px, 3vh, 32px) 0 clamp(20px, 4vh, 40px);
+}
+.film__strip {
+  width: 104%;
+  margin-left: -2%;
+  overflow: hidden;
+  transform: rotate(-1.5deg);
+  filter: drop-shadow(0 14px 22px rgba(10, 45, 18, 0.35));
+}
+.film__track {
+  --pitch: 240px; /* крок кадру; кратний 30px, щоб перфорація сходилася */
+  --wide: 330px; /* горизонтальні фото; теж кратно 30px */
+  position: relative;
+  display: flex;
+  width: max-content;
+  margin: 0;
+  padding: 28px 0;
+  list-style: none;
+  background: linear-gradient(#17351f, #17351f) 0 28px / 100% calc(100% - 56px) no-repeat;
+}
+/* краї плівки з наскрізними отворами — крізь них видно тло */
+.film__track::before,
+.film__track::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28.5px;
+  background: #17351f;
+  --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='28'%3E%3Cpath fill-rule='evenodd' d='M0 0H30V28H0ZM10 8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--holes) 0 0 / 30px 100% repeat-x;
+  mask: var(--holes) 0 0 / 30px 100% repeat-x;
+}
+.film__track::before { top: 0; }
+.film__track::after { bottom: 0; }
+
+.film__frame {
+  flex: 0 0 var(--pitch);
+  height: 250px;
+  padding: 0 5px;
+}
+.film__frame--wide { flex-basis: var(--wide); }
+.film__frame img,
+.film__frame span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.film__frame span {
+  background: #dfead2;
+  color: #2a6335;
+  font-size: 15px;
+}
+.film__frame:nth-child(even) span { background: #cfe3b4; }
+
+.film__track.is-running {
+  animation: film-run calc(var(--frames, 8) * 6s) linear infinite;
+}
+.film__strip:hover .film__track { animation-play-state: paused; }
+@keyframes film-run {
+  /* рух праворуч: рівно на один набір фото */
+  from { transform: translateX(calc((var(--pitch) * (var(--frames) - var(--wides, 0)) + var(--wide) * var(--wides, 0)) * -1)); }
+  to { transform: none; }
+}
+
+@media (max-width: 760px) {
+  .film__track { --pitch: 180px; --wide: 240px; }
+  .film__frame { height: 190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film__strip { overflow-x: auto; }
+  .film__track.is-running { animation: none; }
+}
+
+/* плавне перемикання папок: порядок шарів (--z) міняється лише тоді, коли цього не видно (script.js) */
+.folder {
+  z-index: var(--z, calc(20 - var(--i)));
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.folder__body[aria-hidden="true"] > * {
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder { transition: none; }
+}
+
+/* проєкт, про який ще не розповіли */
+.folder__body--soon {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+}
+.folder__soon {
+  margin: 0;
+  color: var(--on);
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(28px, 5vw, 60px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+
+/* ---------- Закрита книжка — подія, якої ще не було ---------- */
+.closed-book {
+  position: relative;
+  justify-self: center;
+  width: min(280px, 74vw);
+  min-height: clamp(320px, 27vw, 420px);
+  transform: rotate(3deg);
+  filter: drop-shadow(0 22px 26px rgba(10, 45, 18, 0.4));
+}
+/* задня обкладинка */
+.closed-book::before {
+  content: "";
+  position: absolute;
+  inset: 10px -14px -12px 6px;
+  border-radius: 4px 8px 8px 4px;
+  background: #123d1c;
+}
+/* обріз сторінок праворуч і знизу */
+.closed-book::after {
+  content: "";
+  position: absolute;
+  inset: 8px -9px -7px 8px;
+  border-radius: 2px 4px 4px 2px;
+  background: repeating-linear-gradient(135deg, #d9d4c0 0 1px, #fbfaf5 1px 3px);
+}
+.closed-book__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 24px 24px 60px;
+  border-radius: 4px 8px 8px 4px;
+  /* жолобок, де обкладинка згинається біля корінця */
+  background:
+    linear-gradient(90deg, transparent 34px, rgba(0, 0, 0, 0.36) 37px, rgba(0, 0, 0, 0.1) 41px, rgba(255, 255, 255, 0.14) 45px, transparent 56px),
+    #1d5a2a;
+  color: #fff;
+  text-align: center;
+}
+/* тиснена рамка */
+.closed-book__cover::before {
+  content: "";
+  position: absolute;
+  inset: 16px 16px 16px 58px;
+  border: 2px solid #b6f23c;
+  border-radius: 4px;
+  opacity: 0.75;
+}
+.closed-book__name {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: 27px;
+  line-height: 1.1;
+}
+.closed-book__note {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1;
+  color: #b6f23c;
+}
+
+/* ---------- Корінець і аркуші ----------
+   Корінець — частина тієї самої обкладинки: без прикрас, лише м'який вигин і згин.
+   Аркуші: кожна пара тіней — край одного аркуша й тонка лінія під ним. */
+.closed-book::before {
+  inset: 13px -13px -13px 3px;
+  border-radius: 9px 5px 5px 12px;
+  background: linear-gradient(90deg, #0f3517, #164620 12%);
+}
+.closed-book::after {
+  inset: 2px 2px 2px 14px;
+  border-radius: 2px;
+  background: #fbfaf5;
+  box-shadow: 1.4px 1.4px 0 #f8f5ea, 2px 2px 0 #c4bca4, 3.4px 3.4px 0 #f5f1e4, 4px 4px 0 #c4bca4, 5.4px 5.4px 0 #f1eddf, 6px 6px 0 #c4bca4, 7.4px 7.4px 0 #ede8d9, 8px 8px 0 #c4bca4, 9.4px 9.4px 0 #e8e3d2, 10px 10px 0 #c4bca4;
+}
+.closed-book__cover {
+  padding-left: 48px;
+  border-radius: 9px 5px 5px 9px;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.1)), #1d5a2a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset -1px -1px 0 rgba(0, 0, 0, 0.22), 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+.closed-book__cover::before {
+  inset: 18px 18px 18px 46px;
+}
+.closed-book__spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  width: 32px;
+  border-radius: 9px 0 0 9px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(255, 255, 255, 0.13) 34%, rgba(255, 255, 255, 0.03) 62%, rgba(0, 0, 0, 0.1) 72%, rgba(0, 0, 0, 0.32) 82%, rgba(255, 255, 255, 0.14) 92%, rgba(255, 255, 255, 0));
+}
+
+.book {
+  padding: 13px 30px 15px;
+  border-radius: 6px;
+}
+.book__spine {
+  position: absolute;
+  inset: 0 auto;
+  left: 50%;
+  width: 34px;
+  margin-left: -17px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.36) 10%, rgba(255, 255, 255, 0.05) 26%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.05) 74%, rgba(0, 0, 0, 0.36) 90%, rgba(0, 0, 0, 0));
+}
+.book::before,
+.book::after {
+  content: "";
+  position: absolute;
+  inset: 13px auto 15px;
+  width: calc(50% - 30px);
+  background: #fbfaf5;
+}
+/* біля корінця сторінки трохи опускаються, тому внутрішні кути заокруглені */
+.book::before,
+.book__page--left { border-radius: 3px 30px 30px 3px / 3px 7px 7px 3px; }
+.book::after,
+.book__page--right { border-radius: 30px 3px 3px 30px / 7px 3px 3px 7px; }
+.book::before { left: 30px; box-shadow: -2px 0px 0 #f8f5ea, -3px 0px 0 #cbc4ae, -5px 0px 0 #f5f1e4, -6px 0px 0 #cbc4ae, -8px 0px 0 #f1eddf, -9px 0px 0 #cbc4ae, -11px 0px 0 #ede8d9, -12px 0px 0 #cbc4ae, -14px 0px 0 #e8e3d2, -15px 0px 0 #cbc4ae; }
+.book::after {
+  right: 30px;
+  background: linear-gradient(90deg, rgba(60, 50, 20, 0.3), rgba(60, 50, 20, 0) 30%), #f8f5ea;
+  box-shadow: 2px 0px 0 #f8f5ea, 3px 0px 0 #cbc4ae, 5px 0px 0 #f5f1e4, 6px 0px 0 #cbc4ae, 8px 0px 0 #f1eddf, 9px 0px 0 #cbc4ae, 11px 0px 0 #ede8d9, 12px 0px 0 #cbc4ae, 14px 0px 0 #e8e3d2, 15px 0px 0 #cbc4ae;
+}
+.book__page { z-index: 1; }
+
+@media (max-width: 760px) {
+  /* розворот угору-вниз: корінець лежить поперек, аркуші видно зверху і знизу */
+  .book { padding: 28px 13px; }
+  .book::before,
+  .book::after {
+    left: 13px;
+    right: 13px;
+    width: auto;
+  }
+  .book::before,
+  .book__page--left { border-radius: 3px 3px 30px 30px / 3px 3px 7px 7px; }
+  .book::after,
+  .book__page--right { border-radius: 30px 30px 3px 3px / 7px 7px 3px 3px; }
+  .book::before {
+    top: 28px;
+    bottom: auto;
+    height: 230px;
+    box-shadow: 0px -2px 0 #f8f5ea, 0px -3px 0 #cbc4ae, 0px -5px 0 #f5f1e4, 0px -6px 0 #cbc4ae, 0px -8px 0 #f1eddf, 0px -9px 0 #cbc4ae, 0px -11px 0 #ede8d9, 0px -12px 0 #cbc4ae, 0px -14px 0 #e8e3d2, 0px -15px 0 #cbc4ae;
+  }
+  .book::after {
+    top: 258px;
+    bottom: 28px;
+    background: #f8f5ea;
+    box-shadow: 0px 2px 0 #f8f5ea, 0px 3px 0 #cbc4ae, 0px 5px 0 #f5f1e4, 0px 6px 0 #cbc4ae, 0px 8px 0 #f1eddf, 0px 9px 0 #cbc4ae, 0px 11px 0 #ede8d9, 0px 12px 0 #cbc4ae, 0px 14px 0 #e8e3d2, 0px 15px 0 #cbc4ae;
+  }
+  .book__spine {
+    inset: 241px 0 auto;
+    width: auto;
+    height: 34px;
+    margin: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.36) 10%, rgba(255, 255, 255, 0.05) 26%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.05) 74%, rgba(0, 0, 0, 0.36) 90%, rgba(0, 0, 0, 0));
+  }
+}
+
+/* корінець закритої книжки суцільний: доходить до низу задньої обкладинки, без щілини */
+.closed-book::before {
+  left: 0;
+  border-radius: 9px 5px 5px 10px;
+}
+.closed-book__cover { border-bottom-left-radius: 0; }
+.closed-book__spine { border-radius: 9px 0 0 0; }
+.closed-book__spine::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 0;
+  width: 100%;
+  height: 15px;
+  border-radius: 0 0 3px 10px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.28)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(255, 255, 255, 0.13) 34%, rgba(255, 255, 255, 0.03) 62%, rgba(0, 0, 0, 0.1) 72%, rgba(0, 0, 0, 0.32) 82%, rgba(255, 255, 255, 0.14) 92%, rgba(255, 255, 255, 0)),
+    #1d5a2a;
+}
+
+/* ---------- Корінець-спіраль ----------
+   Один виток намальовано в images/spiral-*.svg, він повторюється вздовж корінця. */
+.closed-book::before {
+  left: 10px;
+  border-radius: 5px;
+}
+.closed-book::after { left: 2px; }
+.closed-book__cover {
+  padding-left: 46px;
+  border-radius: 5px;
+}
+.closed-book__cover::before { left: 34px; }
+.closed-book__spine {
+  inset: 12px auto 12px -12px;
+  width: 34px;
+  border-radius: 0;
+  background: url("images/spiral-closed.svg") 0 0 / 34px 22px no-repeat round;
+}
+.closed-book__spine::after { content: none; }
+
+.book::before,
+.book__page--left { border-radius: 3px 0 0 3px; }
+.book::after,
+.book__page--right { border-radius: 0 3px 3px 0; }
+.book__spine {
+  z-index: 2;
+  width: 44px;
+  margin-left: -22px;
+  /* проміжок між половинами книжки */
+  background: linear-gradient(90deg, #0f3517, #1d5a2a 50%, #0f3517) 50% 0 / 8px 100% no-repeat;
+  pointer-events: none;
+}
+.book__spine::before {
+  content: "";
+  position: absolute;
+  inset: 20px 0 22px;
+  background: url("images/spiral-open.svg") 0 0 / 44px 22px no-repeat round;
+}
+@media (max-width: 760px) {
+  .book::before,
+  .book__page--left { border-radius: 3px 3px 0 0; }
+  .book::after,
+  .book__page--right { border-radius: 0 0 3px 3px; }
+  .book__spine {
+    inset: 236px 0 auto;
+    width: auto;
+    height: 44px;
+    margin: 0;
+    background: linear-gradient(180deg, #0f3517, #1d5a2a 50%, #0f3517) 0 50% / 100% 8px no-repeat;
+  }
+  .book__spine::before {
+    inset: 0 20px;
+    background: url("images/spiral-open-mobile.svg") 0 0 / 22px 44px round no-repeat;
+  }
+}
+/* місце для кілець: фото й текст не підходять під спіраль */
+@media (min-width: 761px) {
+  .book__page--left { padding-right: 36px; }
+  .book__page--right { padding-left: 38px; }
+}
+@media (max-width: 760px) {
+  .book__page--left { padding-bottom: 32px; }
+  .book__page--right { padding-top: 36px; }
+}
+
+/* перша сторінка й вісь обкладинки закритої книжки */
+.closed-book::after {
+  /* перша сторінка: рядки й тінь від обкладинки */
+  background:
+    linear-gradient(90deg, rgba(40, 35, 15, 0.5) 60%, rgba(40, 35, 15, 0.22) 84%, rgba(40, 35, 15, 0) 98%),
+    repeating-linear-gradient(180deg, transparent 0 25px, #d5dccb 25px 26px),
+    #fbfaf5;
+}
+.closed-book__cover {
+  transform: perspective(2400px) rotateY(0deg);
+  transform-origin: 14px 50%; /* вісь — отвори, у які входять кільця */
+}
+
+/* ---------- Замочок на закритій книжці ----------
+   Клямка йде із задньої обкладинки через обріз на передню, на ній висить замок. */
+.closed-book { --clasp-top: 62%; }
+.closed-book__strap {
+  position: absolute;
+  top: var(--clasp-top);
+  left: calc(100% - 2px);
+  z-index: 1;
+  width: 15px;
+  height: 33px;
+  background: linear-gradient(90deg, #6d7871, #98a39c 60%, #59635d);
+  clip-path: polygon(0 0, 100% 13px, 100% 100%, 0 20px);
+}
+.closed-book__clasp {
+  position: absolute;
+  top: var(--clasp-top);
+  right: 0;
+  width: 56px;
+  height: 20px;
+  border-radius: 10px 0 0 10px;
+  background: linear-gradient(180deg, #f1f4f2, #b9c3bc 45%, #7f8a83);
+  box-shadow: inset 0 0 0 1px rgba(40, 50, 44, 0.45), 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+.closed-book__lock {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  width: 44px;
+  height: 58px;
+  background: url("images/lock.svg") 0 0 / 100% 100% no-repeat;
+  transform-origin: 50% 7px;
+  filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45));
+}
+/* скоба клямки: крізь неї протягнуто дужку замка */
+.closed-book__clasp::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 25px;
+  width: 10px;
+  height: 14px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #6f7a73, #eef2ef 45%, #7f8a83);
+  box-shadow: 0 0 0 1px rgba(40, 50, 44, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* книжку намагаються відкрити, але замок не пускає (клас додає script.js) */
+.closed-book.is-tugged { animation: book-tug 0.95s ease-in-out; }
+.closed-book.is-tugged .closed-book__cover { animation: cover-tug 0.95s ease-in-out; }
+.closed-book.is-tugged .closed-book__lock { animation: lock-swing 1.25s ease-in-out; }
+@keyframes book-tug {
+  0%, 24%, 52%, 80%, 100% { transform: rotate(3deg); }
+  12% { transform: rotate(1.6deg) translate(-2px, -4px); }
+  38% { transform: rotate(1.2deg) translate(-3px, -5px); }
+  66% { transform: rotate(2.2deg) translate(-1px, -2px); }
+}
+@keyframes cover-tug {
+  0%, 24%, 52%, 80%, 100% { transform: perspective(5000px) rotateY(0deg); }
+  12% { transform: perspective(5000px) rotateY(-9deg); }
+  38% { transform: perspective(5000px) rotateY(-11deg); }
+  66% { transform: perspective(5000px) rotateY(-6deg); }
+}
+@keyframes lock-swing {
+  0%, 100% { transform: rotate(0deg); }
+  12% { transform: rotate(8deg); }
+  26% { transform: rotate(-9deg); }
+  40% { transform: rotate(9deg); }
+  54% { transform: rotate(-7deg); }
+  68% { transform: rotate(5deg); }
+  84% { transform: rotate(-4deg); }
+}
+
+/* клямка суцільна: метал однаковий на обкладинці й під нею */
+.closed-book {
+  --steel: linear-gradient(180deg, #f1f4f2, #b9c3bc 45%, #7f8a83);
+}
+.closed-book__clasp { background: var(--steel); }
+/* той самий метал продовжується під обкладинкою, тож під час ривка клямка лишається цілою */
+.closed-book__strap {
+  left: calc(100% - 26px);
+  width: 39px;
+  background:
+    var(--steel) 0 0 / 24px 20px no-repeat,
+    linear-gradient(90deg, #7f8a83 24px, #98a39c 34px, #59635d);
+  clip-path: polygon(0 0, 24px 0, 100% 13px, 100% 100%, 24px 20px, 0 20px);
+}
+
+/* клямка (20px заввишки) замикає книжку точно посередині правого краю;
+   напис і рамка — точно по центру обкладинки */
+.closed-book { --clasp-top: calc(50% - 10px); }
+.closed-book__cover { padding: 24px 34px; }
+.closed-book__cover::before { right: 34px; }
+
+/* ---------- Проєкт 1: дописи віялом ---------- */
+.folder__cards {
+  position: relative;
+  aspect-ratio: 1.32;
+  width: 100%;
+}
+.folder__card {
+  position: absolute;
+  width: 54%;
+  padding: 6px;
+  background: #fbfaf5;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.26);
+  transform: rotate(var(--turn));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.folder__card:nth-child(1) { --turn: -6deg; top: 3%; left: 1%; }
+.folder__card:nth-child(2) { --turn: 2deg; top: 25%; left: 22%; }
+.folder__card:nth-child(3) { --turn: 6deg; top: 6%; left: 45%; }
+/* наведений допис виходить наперед */
+.folder__card:hover {
+  z-index: 1;
+  transform: rotate(0deg) scale(1.12);
+}
+@media (max-width: 760px) {
+  .folder__sheet .folder__name { font-size: min(5.2vw, 22px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder__card { transition: none; }
+}
+.folder__card {
+  border: 0;
+  cursor: pointer;
+}
+.folder__card img { display: block; width: 100%; }
+.folder__card:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--lime-dark);
+  outline-offset: 3px;
+}
+.folder__cards { margin-bottom: 26px; }
+.folder__hint {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: #4a4327;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* ---------- Розповідь про країну ---------- */
+.story {
+  width: min(940px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: #fbfaf5;
+  color: #23302a;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.story[open] {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  animation: person-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.story::backdrop {
+  background: rgba(10, 40, 18, 0.55);
+  backdrop-filter: blur(3px);
+}
+.story__close {
+  position: sticky;
+  top: 12px;
+  z-index: 1;
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: end;
+  width: 42px;
+  height: 42px;
+  margin: 12px 12px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  color: #23302a;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.story__close:hover { background: #eef3e6; }
+.story__cover {
+  position: sticky;
+  top: 24px;
+  grid-area: 1 / 1;
+  display: block;
+  width: calc(100% - 24px);
+  margin: 24px 0 24px 24px;
+}
+.story__text {
+  grid-area: 1 / 2;
+  padding: 36px 64px 44px 36px;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.story__text > * { margin: 0; }
+.story__kicker {
+  color: #4b5a52;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1;
+}
+.story__title {
+  color: var(--lime-dark);
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.1;
+}
+.story__text .story__lead { margin-top: 12px; font-size: 19px; }
+.story__text h4 {
+  margin-top: 34px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.story__text h4 + *,
+.story__text p + ul { margin-top: 10px; }
+.story__text ul {
+  padding: 0;
+  list-style: none;
+}
+.story__text li {
+  position: relative;
+  padding-left: 24px;
+}
+.story__text li + li { margin-top: 8px; }
+/* маркер — ромбик, як на тлі сайту */
+.story__text li::before {
+  content: "";
+  position: absolute;
+  top: 0.52em;
+  left: 3px;
+  width: 9px;
+  height: 9px;
+  background: var(--lime);
+  transform: rotate(45deg);
+}
+.story__text ul + p { margin-top: 14px; }
+.story__text b { color: #226a32; font-weight: 700; }
+.story__text .story__fact {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: #e6efd6;
+}
+@media (max-width: 760px) {
+  .story[open] { grid-template-columns: minmax(0, 1fr); }
+  .story__close { grid-area: 1 / 1 / 3 / 2; }
+  .story__cover {
+    position: static;
+    width: min(62%, 240px);
+    margin: 20px 0 0 22px;
+  }
+  .story__text {
+    grid-area: 2 / 1;
+    padding: 22px 22px 32px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story[open] { animation: none; }
+}
+
+/* ---------- Проєкт 1: картинки як надруковані фото з підписом ---------- */
+.folder__cards { aspect-ratio: 1.1; margin-bottom: 30px; }
+.folder__card {
+  width: 43%;
+  padding: 9px 9px 0;
+  border-radius: 3px;
+  background: #fbfaf6;
+  color: #23302a;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 8px 16px rgba(0, 0, 0, 0.18),
+    0 18px 30px rgba(0, 0, 0, 0.14);
+}
+.folder__card img {
+  border-radius: 1px;
+  filter: saturate(0.92) contrast(1.02) sepia(0.06);
+}
+.folder__caption {
+  display: block;
+  padding: 8px 0 11px;
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1;
+  text-align: center;
+}
+/* середнє фото лежить під двома верхніми, щоб усі підписи було видно */
+.folder__card:nth-child(1) { --turn: -4deg; top: 1%; left: 2%; z-index: 1; }
+.folder__card:nth-child(2) { --turn: -1.5deg; top: 43%; left: 28%; }
+.folder__card:nth-child(3) { --turn: 4deg; top: 2%; left: 55%; z-index: 1; }
+.folder__card:nth-child(n):hover,
+.folder__card:nth-child(n):focus-visible { z-index: 2; }
+@media (max-width: 760px) {
+  .folder__cards { aspect-ratio: 1; }
+  .folder__card { padding: 6px 6px 0; }
+  .folder__caption { padding: 5px 0 8px; font-size: 20px; }
+  .folder__hint { font-size: 19px; white-space: nowrap; }
+}
+@media (min-width: 761px) {
+  .folder__cards { margin-bottom: 40px; }
+  .folder__hint { top: calc(100% + 18px); }
+}
+
+/* ---------- Проєкт 1: фото приклеєні скотчем до папки ----------
+   Як у «Команді»: .folder__card — місце на папці (висить на скотчі й не рухається),
+   .folder__print — сам знімок, при наведенні його нижній край піднімається до нас.
+   --px — де скотч (у % ширини): фото опускається в протилежний від нього бік. */
+.folder__cards { aspect-ratio: 0.93; }
+.folder__card,
+.folder__card:nth-child(n):hover {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  transform-origin: calc(var(--px) * 1%) 0;
+  transform: rotate(var(--turn));
+  transition: none;
+}
+.folder__card:nth-child(1) { --px: 32; --tape-r: -7deg; top: 3%; left: 3%; }
+.folder__card:nth-child(2) { --px: 56; --tape-r: -4deg; top: 53%; left: 28%; }
+.folder__card:nth-child(3) { --px: 68; --tape-r: 6deg; top: 4%; left: 54%; }
+.folder__card::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -13px;
+  left: calc(var(--px) * 1% - 33px);
+  width: 66px;
+  height: 24px;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.05)),
+    rgba(250, 247, 234, 0.8);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
+  clip-path: polygon(
+    3% 0, 97% 0, 100% 12%, 96% 25%, 99% 38%, 95% 52%, 100% 66%, 96% 80%, 99% 92%, 97% 100%,
+    3% 100%, 0 88%, 4% 75%, 1% 62%, 5% 48%, 0 34%, 4% 20%, 1% 8%
+  );
+  transform: rotate(calc(var(--tape-r) - var(--turn)));
+}
+.folder__print {
+  display: block;
+  padding: 9px 9px 0;
+  border-radius: 3px;
+  background: #fbfaf6;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 8px 16px rgba(0, 0, 0, 0.18),
+    0 18px 30px rgba(0, 0, 0, 0.14);
+  transform-origin: 50% 0;
+  transform: perspective(700px) rotateX(0deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.45s ease;
+}
+.folder__card:hover .folder__print {
+  transform: perspective(700px) rotateX(16deg) translateZ(4px);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    0 20px 26px rgba(0, 0, 0, 0.2),
+    0 38px 50px rgba(0, 0, 0, 0.2);
+}
+@media (max-width: 760px) {
+  .folder__print { padding: 6px 6px 0; }
+  .folder__card::before { width: 50px; height: 19px; top: -10px; left: calc(var(--px) * 1% - 25px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder__print { transition: none; }
+}
+
+/* ---------- Розповідь про країну: чисте фото країни ---------- */
+.story__cover {
+  aspect-ratio: 0.55;
+  max-height: calc(100vh - 80px);
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: 3px;
+}
+@media (max-width: 760px) {
+  .story__cover {
+    width: calc(100% - 44px);
+    margin: 22px 22px 0;
+    aspect-ratio: 1;
+  }
+}
+
+/* ---------- Проєкт 1: скотч рухається разом з фото ----------
+   Скотч складено з двох половин по лінії верхнього краю фото:
+   верхня (.folder__tape) тримається за папку, нижня (.folder__tape--low) приклеєна до знімка
+   і підіймається разом з ним. */
+.folder__card::before { content: none; }
+.folder__tape {
+  position: absolute;
+  z-index: 1;
+  left: -20px;
+  right: -20px;
+  top: -24px;
+  height: 24px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.folder__tape--low { top: 0; }
+.folder__tape::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: calc(20px + (100% - 40px) * var(--px) / 100 - 33px);
+  width: 66px;
+  height: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.05)),
+    rgba(250, 247, 234, 0.8);
+  clip-path: polygon(
+    3% 0, 97% 0, 100% 12%, 96% 25%, 99% 38%, 95% 52%, 100% 66%, 96% 80%, 99% 92%, 97% 100%,
+    3% 100%, 0 88%, 4% 75%, 1% 62%, 5% 48%, 0 34%, 4% 20%, 1% 8%
+  );
+  transform: rotate(calc(var(--tape-r) - var(--turn)));
+}
+.folder__tape--low::before { top: -13px; }
+.folder__tape { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)); }
+/* нижня половина ловить світло, коли фото відходить від папки */
+.folder__tape--low::before { transition: filter 0.45s ease; }
+.folder__card:hover .folder__tape--low::before { filter: brightness(1.05); }
+
+.folder__print { position: relative; }
+.folder__card:hover .folder__print { transform: perspective(700px) rotateX(16deg); }
+
+@media (max-width: 760px) {
+  .folder__tape::before {
+    top: 14px;
+    left: calc(20px + (100% - 40px) * var(--px) / 100 - 25px);
+    width: 50px;
+    height: 19px;
+  }
+  .folder__tape--low::before { top: -10px; }
+}
+
+/* ---------- Проєкт 1: скотч тримається за папку, рухається лише фото ----------
+   Верхня половина скотчу приклеєна до папки й нерухома. Вона на 4px заходить під знімок,
+   тож між половинами немає щілини, коли край фото нахиляється.
+   Нижня половина приклеєна до знімка й повторює його рух. */
+.folder__card > .folder__tape { z-index: 0; height: 28px; }
+.folder__print {
+  z-index: 1;
+  transform-origin: calc(var(--px) * 1%) 0;
+}
+
+/* ---------- Розповідь про країну: справжнє фото з підписом автора ---------- */
+.story__cover {
+  aspect-ratio: auto;
+  max-height: none;
+  border-radius: 0;
+}
+.story__cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.58;
+  max-height: calc(100vh - 110px);
+  object-fit: cover;
+  border-radius: 3px;
+}
+.story__cover figcaption {
+  margin-top: 7px;
+  color: #5b6860;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.story__cover a { color: inherit; }
+@media (max-width: 760px) {
+  .story__cover img { aspect-ratio: 1; }
+}
+
+/* Нідерланди приклеєні першими: фото й скотч завжди лежать під двома верхніми знімками, навіть при наведенні */
+.folder__card:nth-child(2),
+.folder__card:nth-child(2):hover,
+.folder__card:nth-child(2):focus-visible { z-index: 0; }
+
+/* При наведенні фото лише піднімає нижній край до нас і зберігає свій нахил, вбік не хитається */
+.folder__print {
+  transform-origin: 50% 0;
+  transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1), box-shadow 0.45s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder__print { transition: none; }
+}
+
+/* ---------- Проєкт 1: перехід в Instagram ---------- */
+.folder__more {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px dashed #cfd8c4;
+}
+.folder__more p {
+  margin: 0 0 10px;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1;
+}
+.insta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px 11px 16px;
+  border-radius: 999px;
+  background: var(--lime-dark);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.insta svg { flex: none; }
+.insta:hover { background: #1f6330; }
+.insta:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+}
+
+/* рядок і кнопка Instagram трохи менші */
+.folder__more { margin-top: 16px; padding-top: 13px; }
+.folder__more p { margin-bottom: 8px; font-size: 21px; }
+.insta { gap: 8px; padding: 9px 16px 9px 13px; font-size: 14px; }
+.insta svg { width: 18px; height: 18px; }
+@media (max-width: 760px) {
+  .insta { padding-block: 12px; } /* на телефоні лишаємо зручну висоту для пальця */
+}
+
+/* ---------- Подія 1: афіша, вклеєна в книжку ---------- */
+.book__photo--poster {
+  display: grid;
+  place-items: center;
+}
+.book__photo--poster img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: 6px solid #fff;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.22);
+  transform: rotate(-1.5deg);
+}
+.book__date { line-height: 1.1; }
+.book__partner {
+  margin: 12px 0 0;
+  color: #4b5a52;
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (min-width: 761px) {
+  .book__text { font-size: 16px; }
+}
+@media (max-width: 760px) {
+  /* вища ліва сторінка, щоб афішу було видно повністю; корінець опускається разом з нею */
+  .book__page--left { height: 390px; }
+  .book__photo--poster img { max-height: 340px; }
+  .book__spine { top: 396px; }
+}
+
+/* текст події займає всю сторінку: вужчі поля, рівні краї рядків, переноси */
+.book__text {
+  text-align: justify;
+  hyphens: auto;
+}
+@media (min-width: 761px) {
+  .book__page--right { padding: 22px 16px 22px 32px; }
+  .book__text { font-size: 17px; line-height: 1.55; }
+}
+@media (min-width: 761px) {
+  .book__text { font-size: 16.5px; letter-spacing: -0.005em; }
+}
+
+/* напис «Подія 1» над афішею */
+.book__page--left {
+  display: flex;
+  flex-direction: column;
+}
+.book__label {
+  margin: 0 0 12px;
+  color: var(--lime-dark);
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.1;
+  text-align: center;
+}
+.book__page--left .book__photo {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+@media (max-width: 760px) {
+  .book__page--left { height: 430px; }
+  .book__spine { top: 436px; }
+}
+
+/* ---------- Опитування: планшет із затискачем і анкетою ---------- */
+.survey {
+  min-height: 100vh;
+  padding: clamp(64px, 11vh, 120px) var(--gutter) clamp(48px, 9vh, 100px);
+}
+.clipboard {
+  position: relative;
+  width: min(620px, 100%);
+  margin: 0 auto;
+  padding: 46px 22px 22px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #2a7a3b, #1d5a2a 55%, #174a22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 24px 48px rgba(10, 45, 18, 0.4);
+  transform: rotate(-0.8deg);
+}
+/* затискач: пластина, що притискає аркуш, і дужка над краєм планшета */
+.clipboard__clip {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 50%;
+  width: 176px;
+  height: 52px;
+  margin-left: -88px;
+  border-radius: 9px 9px 5px 5px;
+  background: linear-gradient(180deg, #f1f4f2, #b9c3bc 45%, #7f8a83);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 7px rgba(0, 0, 0, 0.32);
+}
+.clipboard__clip::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 12px);
+  width: 72px;
+  height: 34px;
+  margin-left: -36px;
+  box-sizing: border-box;
+  border: 8px solid #a4afa8;
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.18), 0 -1px 0 #e6ebe8;
+}
+.clipboard__paper {
+  padding: 48px clamp(22px, 6vw, 56px) 40px;
+  border-radius: 3px;
+  background: #fbfaf5;
+  color: #23302a;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2), 0 8px 16px rgba(0, 0, 0, 0.18);
+}
+.survey__name {
+  margin: 0;
+  color: var(--lime-dark);
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1.1;
+}
+.survey__text {
+  margin: 14px 0 0;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .clipboard { padding: 42px 14px 14px; }
+  .clipboard__clip { width: 140px; margin-left: -70px; }
+}
+/* довге слово «ОПИТУВАННЯ» вміщається на вузькому екрані */
+@media (max-width: 760px) {
+  .survey .team__title { font-size: min(9vw, 56px); }
+}
+/* список проведених опитувань: галочка, назва, посилання */
+.survey__list {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.survey__list li { border-top: 2px dashed #cfd8c4; }
+.survey__list li:last-child { border-bottom: 2px dashed #cfd8c4; }
+.survey__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  padding: 10px 0 10px 40px;
+  color: #23302a;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.survey__item::before,
+.survey__item::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+}
+.survey__item::before {
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border: 2px solid var(--lime-dark);
+  border-radius: 5px;
+}
+.survey__item::after {
+  left: 8px;
+  width: 10px;
+  height: 20px;
+  margin-top: -16px;
+  border: solid var(--lime-dark);
+  border-width: 0 4px 4px 0;
+  border-radius: 2px;
+  transform: rotate(42deg);
+}
+.survey__go {
+  flex: none;
+  color: var(--lime-dark);
+  font-family: "Caveat", cursive;
+  font-size: 24px;
+  line-height: 1;
+}
+a.survey__item .survey__go { text-decoration: underline; text-underline-offset: 4px; }
+a.survey__item:hover { color: var(--lime-dark); }
+a.survey__item:focus-visible { outline: 3px solid var(--lime-dark); outline-offset: 2px; }
+.survey__item small {
+  display: block;
+  color: #5b6860;
+  font-size: 14px;
+  font-weight: 400;
+}
+/* короткий опис під назвою опитування */
+.survey__about {
+  display: block;
+  margin-top: 4px;
+  color: #3d4a43;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+/* на телефоні «Пройти» стає під текстом, щоб опис мав усю ширину */
+@media (max-width: 760px) {
+  a.survey__item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-block: 14px;
+  }
+}
+
+/* ---------- Перехід «А що думаєш ти?»: питання посередині, репліки навколо ---------- */
+.ask { padding: clamp(40px, 9vh, 90px) var(--gutter); }
+.ask__inner {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(30px, 6vh, 52px);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.ask__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 13%;
+}
+.ask__row--middle { padding: 0; }
+.ask p { margin: 0; }
+.ask__question {
+  color: #fff;
+  font-family: var(--font-logo);
+  font-weight: 900;
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.1;
+  text-align: center;
+}
+.ask__bubble {
+  flex: none;
+  padding: 14px 24px;
+  border-radius: 26px 26px 26px 6px;
+  background: #fbfaf5;
+  color: #1d5a2a;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.3;
+}
+.ask__bubble--right {
+  border-radius: 26px 26px 6px 26px;
+  background: #1d5a2a;
+  color: #fff;
+}
+/* телефон і вузьке вікно: репліки одна під одною, як у переписці */
+@media (max-width: 960px) {
+  .ask__inner { gap: 16px; max-width: 520px; }
+  .ask__row { flex-direction: column; align-items: stretch; gap: 16px; padding: 0; }
+  .ask__bubble { align-self: flex-start; }
+  .ask__bubble--right { align-self: flex-end; }
+  .ask__question { padding: 14px 0; }
+}
+/* бульбашка виростає зі свого хвостика й трохи пружинить; клас is-in ставить script.js під час гортання */
+.ask.is-live p {
+  opacity: 0;
+  transform: translateY(26px) scale(0.4);
+  transform-origin: 0 100%;
+  transition: opacity 0.2s ease, transform 0.3s ease-in;
+}
+.ask.is-live .ask__bubble--right { transform-origin: 100% 100%; }
+.ask.is-live .ask__question { transform: translateY(20px) scale(0.85); transform-origin: 50% 100%; }
+.ask.is-live p.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.25s ease, transform 0.65s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+/* питання точно посередині, хоч бульбашки по боках різної ширини */
+@media (min-width: 961px) {
+  .ask__row--middle { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .ask__row--middle .ask__bubble { justify-self: start; }
+  .ask__row--middle .ask__bubble--right { justify-self: end; }
 }
