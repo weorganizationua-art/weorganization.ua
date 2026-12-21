@@ -789,18 +789,17 @@ window.addEventListener("resize", () => {
 })();
 
 // ---------- «Долучитися»: Google Форма у віконці ----------
-// Посилання на форму — в index.html, в атрибуті data-join кнопки «Долучитися».
+// Працює для кожної кнопки з data-join; посилання на форму — в її href (index.html).
 // Форму завантажуємо лише після натиску; закрите віконце зберігає вже введений текст.
 (function setupJoin() {
-  const btn = document.querySelector("[data-join]");
+  const btns = document.querySelectorAll("[data-join]");
   const dlg = document.getElementById("join");
-  if (!btn || !dlg || typeof dlg.showModal !== "function") return;
+  if (!btns.length || !dlg || typeof dlg.showModal !== "function") return;
   const body = dlg.querySelector(".join__body");
   let loaded = "";
 
-  btn.addEventListener("click", (e) => {
-    const url = btn.dataset.join.trim();
-    if (!url) return; // форми ще немає — звичайний перехід до «Про нас»
+  const open = (e) => {
+    const url = e.currentTarget.href;
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     if (loaded !== url) {
@@ -818,7 +817,8 @@ window.addEventListener("resize", () => {
       body.appendChild(frame);
     }
     dlg.showModal();
-  });
+  };
+  btns.forEach((btn) => btn.addEventListener("click", open));
 
   dlg.querySelector(".join__close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => {

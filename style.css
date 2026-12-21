@@ -3240,3 +3240,12 @@ a.reach:focus-visible { outline: 3px solid #1d5a2a; outline-offset: 4px; }
 @media (max-width: 760px) {
   .join__title { font-size: 17px; }
 }
+
+/* «Контакти»: кнопка форми — темно-зелена, окремим рядком під Instagram і поштою */
+.reach--join { border-color: #1d5a2a; background: #1d5a2a; color: #fff; }
+a.reach--join:hover { border-color: #fff; background: #fff; color: #1d5a2a; }
+a.reach--join:focus-visible { outline-color: #fff; }
+@media (min-width: 761px) {
+  .contacts__links { display: grid; grid-template-columns: auto auto; }
+  .reach--join { grid-column: 1 / -1; justify-self: center; }
+}
