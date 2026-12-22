@@ -1193,3 +1193,10 @@ if ("ResizeObserver" in window) {
   book.addEventListener("dragstart", (e) => e.preventDefault());
   mark();
 })();
+
+// Щойно сторінка завантажилась, тихо довантажуємо великі портрети команди,
+// щоб віконечко про людину відкривалося одразу з фото.
+addEventListener("load", () => {
+  if (navigator.connection && navigator.connection.saveData) return; // людина економить трафік
+  document.querySelectorAll(".member__photo img").forEach((img) => { new Image().src = img.getAttribute("src"); });
+});
