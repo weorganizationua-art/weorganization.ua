@@ -69,6 +69,12 @@ if (toggle && nav) {
     const open = nav.classList.toggle("is-open");
     toggle.setAttribute("aria-expanded", String(open));
   });
+  // вибрали розділ або мову — меню закривається
+  nav.addEventListener("click", (e) => {
+    if (!e.target.closest("a")) return;
+    nav.classList.remove("is-open");
+    toggle.setAttribute("aria-expanded", "false");
+  });
 }
 
 // ---------- Тло в стилі коміксів (halftone) ----------
@@ -194,8 +200,8 @@ function drawHalftone() {
       const tRise = Math.min(Math.max(between + TT, tTop + vh * 0.45), tTop + tH * 0.65);
       const tFall = Math.max(tRise, tTop + tH - TT * 0.5); // темне тягнеться майже до самого низу
       marks.push([between, 0.3], [tRise, 0.9], [tFall, 0.9], [tTop + tH, 0.45]);
-      // «Проєкти», «Події», «Опитування» й «Контакти»: світліше під заголовком, темніше під папками та книжками
-      document.querySelectorAll(".projects, .events, .survey, .contacts").forEach((s) => {
+      // «Проєкти», «Події», «Опитування», «Партнери» й «Контакти»: світліше під заголовком, темніше під папками та книжками
+      document.querySelectorAll(".projects, .events, .survey, .partners, .contacts").forEach((s) => {
         const top = s.offsetTop;
         const h = s.offsetHeight;
         const rise = top + Math.min(vh * 0.6, h * 0.45);
@@ -394,6 +400,19 @@ layoutAll();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(layoutAll);
 }
+// коло з'являється, коли завантажився шрифт (або за секунду, якщо інтернет повільний)
+(function showSeal() {
+  const seal = document.querySelector(".seal");
+  if (!seal) return;
+  const show = () => seal.classList.add("is-ready");
+  setTimeout(show, 1000);
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('300 20px "Inter Tight"', "ГО"), document.fonts.load('900 20px "Inter Tight"', "МИ")]).then(() => {
+      layoutSeal();
+      show();
+    }, show);
+  } else show();
+})();
 window.addEventListener("resize", () => {
   layoutSeal();
   clearTimeout(resizeTimer);
@@ -420,6 +439,7 @@ window.addEventListener("resize", () => {
     photo.innerHTML = "";
     if (img) {
       const big = img.cloneNode();
+      big.removeAttribute("srcset"); // у віконці фото велике, тож беремо повний файл
       big.removeAttribute("loading");
       // кадр у віконці: --dx/--dy — куди наближаємо, --dz — наскільки (задано в style картки)
       ["--dx", "--dy", "--dz"].forEach((v) => big.style.setProperty(v, card.style.getPropertyValue(v)));
@@ -505,7 +525,7 @@ window.addEventListener("resize", () => {
   box.style.setProperty("--n", order.length);
 
   const setOpen = (f, open) => {
-    f.querySelector("button").setAttribute("aria-expanded", String(open));
+    if (!f.matches(".folder--locked")) f.querySelector("button").setAttribute("aria-expanded", String(open));
     f.querySelector(".folder__body").setAttribute("aria-hidden", String(!open));
   };
   function place() {
@@ -564,7 +584,8 @@ window.addEventListener("resize", () => {
     }
   }
 
-  order.forEach((f) => f.addEventListener("click", () => open(f)));
+  // папка з класом folder--locked лежить позаду й не відкривається
+  order.filter((f) => !f.matches(".folder--locked")).forEach((f) => f.addEventListener("click", () => open(f)));
   place();
 })();
 
@@ -574,8 +595,6 @@ window.addEventListener("resize", () => {
   const track = document.querySelector(".film__track");
   if (!track) return;
   const frames = [...track.children];
-  track.style.setProperty("--frames", frames.length);
-  track.style.setProperty("--wides", frames.filter((f) => f.classList.contains("film__frame--wide")).length);
   // копій стільки, щоб плівки вистачало на весь екран навіть із кількома фото (180 — найменший крок кадру)
   const screenWidth = Math.max(window.innerWidth, screen.width, 2560) * 1.1;
   const copies = Math.ceil(screenWidth / (frames.length * 180)) + 1;
@@ -586,7 +605,86 @@ window.addEventListener("resize", () => {
       track.appendChild(copy);
     });
   }
-  track.classList.add("is-running");
+
+  // Плівка сама їде праворуч, а рукою (мишкою, пальцем, тачпадом) її можна гортати в обидва боки.
+  // Відпустили — вона ще трохи котиться за рухом руки й плавно повертається до свого ходу.
+  const strip = track.parentElement;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let loop = 0; // довжина одного набору фото
+  let x = 0; // зсув плівки, завжди в межах одного набору: від -loop до 0
+  let speed = 0; // px за мс
+  let held = false;
+  let handX = 0;
+  let handTime = 0;
+  let last = 0;
+  let raf = 0;
+
+  const measure = () => {
+    const next = track.children[frames.length].offsetLeft - track.children[0].offsetLeft;
+    x = loop ? (x / loop) * next : -next;
+    loop = next;
+  };
+  const cruise = () => (calm.matches ? 0 : loop / (frames.length * 6000)); // 6 секунд на кадр
+  const shift = (dx) => {
+    x = ((x + dx) % loop) - loop;
+    x %= loop;
+    track.style.transform = `translate3d(${x}px, 0, 0)`;
+  };
+  const tick = (now) => {
+    const dt = Math.min(now - last, 50);
+    last = now;
+    if (!held) {
+      speed += (cruise() - speed) * (1 - Math.exp(-dt / 450));
+      shift(speed * dt);
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
+  strip.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    held = true;
+    speed = 0;
+    handX = e.clientX;
+    handTime = e.timeStamp;
+    strip.setPointerCapture(e.pointerId);
+    strip.classList.add("is-held");
+  });
+  strip.addEventListener("pointermove", (e) => {
+    if (!held || !e.isPrimary) return;
+    const dx = e.clientX - handX;
+    const dt = Math.max(e.timeStamp - handTime, 1);
+    handX = e.clientX;
+    handTime = e.timeStamp;
+    shift(dx);
+    speed += (dx / dt - speed) * Math.min(1, dt / 40); // згладжена швидкість руки
+  });
+  const release = (e) => {
+    if (!held || !e.isPrimary) return;
+    held = false;
+    strip.classList.remove("is-held");
+    // рука зупинилася перед тим, як відпустити, або сторінку гортають угору-вниз — не котимо
+    if (e.type === "pointercancel" || e.timeStamp - handTime > 80) speed = 0;
+    speed = Math.max(-3, Math.min(3, speed));
+  };
+  strip.addEventListener("pointerup", release);
+  strip.addEventListener("pointercancel", release);
+  strip.addEventListener("dragstart", (e) => e.preventDefault()); // щоб не «витягувалося» саме фото
+  strip.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // звичайне гортання сторінки
+    e.preventDefault();
+    shift(-e.deltaX);
+  }, { passive: false });
+
+  measure();
+  shift(0);
+  window.addEventListener("resize", () => { measure(); shift(0); });
+  // рухаємо плівку лише тоді, коли її видно
+  new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(raf);
+    if (!entry.isIntersecting) return;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }).observe(strip);
 })();
 
 /* ---------- Замкнена книжка: смикається при наведенні або дотику, але не відкривається ---------- */
@@ -659,7 +757,7 @@ window.addEventListener("resize", () => {
 (function sectionScrollMargins() {
   function setup(section, target, place) {
     if (!section || !target) return;
-    const title = section.querySelector(".team__title");
+    const title = section.querySelector(".team__title, .events__ribbon");
     function update() {
       const top = section.getBoundingClientRect().top;
       const t = title.getBoundingClientRect();
@@ -678,70 +776,15 @@ window.addEventListener("resize", () => {
   setup(projects, projects && projects.querySelector(".folders"), (h, fromTitleTop, fromTitleBottom) =>
     Math.max(12, Math.min((window.innerHeight - h) / 2, fromTitleBottom - 8))
   );
-  setup(events, events && events.querySelector(".book"), (h, fromTitleTop) =>
+  setup(events, events && events.querySelector(".books"), (h, fromTitleTop) =>
     fromTitleTop + 24 + h + 12 <= window.innerHeight
       ? fromTitleTop + 24
       : Math.max(12, Math.min((window.innerHeight - h) / 2, 40))
   );
 })();
 
-/* ---------- Стрілочка внизу праворуч: меню сторінок ---------- */
-(function setupJump() {
-  const btn = document.querySelector(".to-top");
-  const menu = document.querySelector(".jump");
-  if (!btn || !menu) return;
-  const links = [...menu.querySelectorAll("a")];
 
-  // сторінка, яка зараз займає середину екрана
-  function markCurrent() {
-    let current = links[0];
-    links.forEach((a) => {
-      const s = a.hash.length > 1 && document.querySelector(a.hash);
-      if (s && s.getBoundingClientRect().top <= window.innerHeight / 2) current = a;
-    });
-    links.forEach((a) => (a === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-  }
-  function toggle(open) {
-    if (open) markCurrent();
-    menu.classList.toggle("is-open", open);
-    btn.classList.toggle("is-open", open);
-    btn.setAttribute("aria-expanded", String(open));
-  }
-  const isOpen = () => menu.classList.contains("is-open");
-
-  function update() {
-    const shown = window.scrollY > window.innerHeight * 0.6;
-    btn.classList.toggle("is-shown", shown);
-    if (isOpen()) shown ? markCurrent() : toggle(false);
-  }
-  update();
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-
-  btn.addEventListener("click", () => toggle(!isOpen()));
-  menu.addEventListener("click", (e) => {
-    const a = e.target.closest("a");
-    if (!a) return;
-    toggle(false);
-    if (!a.hasAttribute("data-top")) return; // решту переносить саме посилання
-    e.preventDefault();
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
-    // прибираємо #events тощо з адреси, щоб після оновлення сторінка відкрилася згори
-    history.replaceState(null, "", location.pathname + location.search);
-  });
-  // натиснули повз меню або Esc — закриваємо
-  document.addEventListener("pointerdown", (e) => {
-    if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) toggle(false);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !isOpen()) return;
-    toggle(false);
-    btn.focus();
-  });
-})();
-
-/* ---------- Пошта: натиснули — адреса скопіювалася ---------- */
+/* ---------- Пошта й «Поділитися з другом»: натиснули — адреса скопіювалася ---------- */
 (function setupCopy() {
   // запасний спосіб для старих браузерів і сторінок без https
   function copyOld(text) {
@@ -763,6 +806,15 @@ window.addEventListener("resize", () => {
     let timer;
     link.addEventListener("click", async (e) => {
       e.preventDefault();
+      // «Поділитися з другом»: на телефоні — меню із застосунками, на комп'ютері копіюємо адресу
+      if (link.dataset.share && navigator.share && matchMedia("(pointer: coarse)").matches) {
+        try {
+          await navigator.share({ title: document.title, text: link.dataset.share, url: link.dataset.copy });
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return; // людина сама закрила меню
+        }
+      }
       let ok = false;
       try {
         await navigator.clipboard.writeText(link.dataset.copy);
@@ -771,11 +823,15 @@ window.addEventListener("resize", () => {
         ok = copyOld(link.dataset.copy);
         link.focus({ preventScroll: true });
       }
+      if (!ok && link.dataset.share) {
+        window.prompt("Скопіюйте посилання:", link.dataset.copy);
+        return;
+      }
       if (!ok) {
         location.href = link.href; // скопіювати не вийшло — відкриваємо поштову програму
         return;
       }
-      done.textContent = "Скопійовано!";
+      done.textContent = link.dataset.done || "Скопійовано!";
       link.classList.add("is-copied");
       clearTimeout(timer);
       timer = setTimeout(() => {
@@ -802,6 +858,8 @@ window.addEventListener("resize", () => {
     const url = e.currentTarget.href;
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
+    const from = e.currentTarget.closest("dialog"); // натиснули у віконці «Вагаєшся?» — спершу закриваємо його
+    if (from) from.close();
     if (loaded !== url) {
       loaded = url;
       dlg.classList.remove("is-ready");
@@ -838,3 +896,300 @@ if ("ResizeObserver" in window) {
     }, 200);
   }).observe(document.body);
 }
+
+/* ---------- Події: одна книжка, яку гортають і закривають ----------
+   Гортати можна стрілками під книжкою, змахом пальця чи мишки вбік або натиском мишкою на сторінку.
+   Перед першою подією — обкладинка: якщо гортати назад, книжка закривається. */
+(function setupBook() {
+  const book = document.querySelector(".book");
+  const nav = document.querySelector(".book-nav");
+  if (!book || !nav) return;
+  const spreads = [...book.querySelectorAll(".book__spread")];
+  const cover = book.querySelector(".book__cover");
+  const leftHalf = book.querySelector(".book__half--left");
+  const now = nav.querySelector(".book-nav__now");
+  const closeBtn = nav.querySelector(".book-nav__close");
+  const openBtn = document.querySelector(".book-open");
+  const topRings = book.querySelector(".book__rings--top");
+  const [prevBtn, nextBtn] = nav.querySelectorAll("[data-turn]");
+  const page = (i, side) => spreads[i].querySelector(".book__page--" + side);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let current = 0;
+  let closed = false;
+  let turning = false;
+
+  function mark() {
+    const last = current === spreads.length - 1;
+    now.textContent = `Подія ${current + 1} з ${spreads.length}`;
+    prevBtn.setAttribute("aria-label", current ? "Попередня подія" : "Закрити книжку");
+    nextBtn.disabled = last;
+    book.classList.toggle("has-next", !closed && !last);
+    spreads.forEach((s, i) => (s.inert = closed || i !== current));
+  }
+
+  // Усе обертається навколо корінця: кут 0 — лежить праворуч, 180 — ліворуч.
+  // Кільце — коло довкола того самого корінця, тож дірки весь час їдуть по кільцю:
+  // ближча до корінця частина кільця лишається над аркушем, решта ховається під ним.
+  const HOLE = 16; // від корінця до дірок
+  const RISE = 8.5; // наскільки кільце вигинається
+  const STRIPS = 14; // паперовий аркуш складений із вузьких смужок, тому гнеться
+  const LAP = 2; // смужки трохи перекриваються, щоб між ними не було видно швів
+  const px = (n) => n + "px";
+  const sin = (deg) => Math.sin((deg * Math.PI) / 180);
+  const cos = (deg) => Math.cos((deg * Math.PI) / 180);
+  const clamp = (n) => Math.min(1, Math.max(0, n));
+
+  // вигин аркуша: корінь повертається рівно, вільний край спершу випереджає його, а наприкінці відстає
+  const paper = (p, i) =>
+    90 * (1 - Math.cos(Math.PI * p)) +
+    (125 * Math.sin(Math.PI * p) * (1 - p / 0.62) * (p > 0.62 ? 1.7 : 1) * i) / (STRIPS - 1);
+  // наскільки сторінка чи обкладинка вже піднята під мишкою
+  const tiltOf = (el) => {
+    const t = getComputedStyle(el).transform;
+    if (t === "none") return 0;
+    const m = new DOMMatrix(t);
+    return (Math.acos(Math.min(1, m.m11 / Math.hypot(m.m11, m.m12, m.m13))) * 180) / Math.PI;
+  };
+
+  // Сцена з об'ємними аркушами на час одного руху. t усюди йде від 0 до 1.
+  function makeStage(time) {
+    // на телефоні книжка — блокнот: аркуш перегортається вгору-вниз, на ПК — убік
+    const flat = window.matchMedia("(max-width: 760px)").matches;
+    const size = (el) => {
+      const s = getComputedStyle(el);
+      return { w: parseFloat(s.width), h: parseFloat(s.height) };
+    };
+    const [f, b] = [size(page(current, "right")), size(page(current, "left"))];
+    const pad = getComputedStyle(book);
+    const spine = flat ? parseFloat(pad.paddingTop) + b.h : parseFloat(pad.paddingLeft) + b.w;
+    const edge = parseFloat(flat ? pad.paddingLeft : pad.paddingTop); // де починається сторінка вздовж корінця
+    const count = Math.round(time / 28);
+    const steps = Array.from({ length: count + 1 }, (_, i) => i / count);
+    const moves = [];
+    const extras = [];
+    const run = (el, frame) => moves.push(el.animate(steps.map(frame), { duration: time, fill: "both" }));
+    const turn = (deg) => (flat ? `rotateX(${deg}deg)` : `rotateY(${-deg}deg)`);
+    // дірки їдуть по кільцях, тому все трохи підіймається разом із ними
+    const lift = (deg) => `translate${flat ? "X" : "Y"}(${-RISE * sin(deg)}px) `;
+    const make = (cls) => {
+      const el = document.createElement("div");
+      el.className = cls;
+      return el;
+    };
+    const stage = make("book__curl");
+    stage.setAttribute("aria-hidden", "true");
+    stage.inert = true;
+    Object.assign(stage.style, flat ? { top: px(spine), left: px(edge) } : { left: px(spine), top: px(edge) });
+
+    function copyOf(source, box, opacity) {
+      const copy = source.cloneNode(true);
+      copy.removeAttribute("style");
+      copy.querySelectorAll("img").forEach((img) => ((img.loading = "eager"), (img.decoding = "sync")));
+      Object.assign(copy.style, { width: px(box.w), height: px(box.h) });
+      const shade = make("book__shade");
+      copy.append(shade);
+      run(shade, (t) => ({ opacity: opacity(t) }));
+      return copy;
+    }
+
+    // гнучкий аркуш: angle(t, i) — кут i-ї смужки, dim(t) — додаткова тінь від обкладинки
+    function addPaper(front, back, angle, dim = () => 0) {
+      const strip = Math.ceil((flat ? Math.max(f.h, b.h) : Math.max(f.w, b.w)) / STRIPS); // цілі пікселі, щоб смужки не розсувалися
+      function face(source, box, isBack, i) {
+        // віконце, крізь яке видно свою частину сторінки
+        const pane = make("book__pane" + (isBack ? " book__pane--back" : ""));
+        const shift = isBack ? (flat ? box.h : box.w) - (i + 1) * strip - LAP : i * strip;
+        Object.assign(pane.style, flat ? { width: px(box.w), height: px(strip + LAP) } : { width: px(strip + LAP), height: px(box.h) });
+        const copy = copyOf(source, box, (t) => clamp((isBack ? 0.15 : 0.2) * Math.max(0, sin(angle(t, i))) + dim(t)));
+        copy.style[flat ? "top" : "left"] = px(-shift);
+        pane.append(copy);
+        // на телефоні верхня сторінка довша за нижню: зайва частина висувається, коли аркуш уже перевернувся
+        if (isBack && flat && (i + 0.5) * strip > f.h)
+          run(pane, (t) => ({ opacity: angle(t, 0) > 88 + 9 * (i - f.h / strip) ? 1 : 0 }));
+        return pane;
+      }
+      let parent = stage;
+      for (let i = 0; i < STRIPS; i++) {
+        const part = make("book__strip");
+        if (i) part.style[flat ? "top" : "left"] = px(strip);
+        Object.assign(part.style, flat ? { width: px(f.w), height: px(strip) } : { width: px(strip), height: px(f.h) });
+        part.append(face(front, f, false, i), face(back, b, true, i));
+        run(part, (t) => ({ transform: i ? turn(angle(t, i) - angle(t, i - 1)) : lift(angle(t, 0)) + turn(angle(t, 0)) }));
+        parent.append(part);
+        parent = part;
+      }
+      castShadow((t) => angle(t, STRIPS / 2), [f, b]);
+    }
+
+    // тінь від аркуша чи палітурки на сторінках під ними
+    function castShadow(angle, boxes) {
+      boxes.forEach((box, onLeft) => {
+        const cast = make("book__cast" + (onLeft ? " book__cast--left" : ""));
+        Object.assign(cast.style, { width: px(box.w), height: px(box.h) });
+        Object.assign(cast.style, flat
+          ? { left: px(edge), top: px(onLeft ? spine - box.h : spine) }
+          : { top: px(edge), left: px(onLeft ? spine - box.w : spine) });
+        run(cast, (t) => {
+          const a = angle(t);
+          const over = Math.max(0, onLeft ? -cos(a) : cos(a));
+          return { opacity: 0.75 * Math.sqrt(over) * Math.min(1, 2.2 * Math.max(0, sin(a))), transform: `scale${flat ? "Y" : "X"}(${Math.min(1, 0.35 + 0.85 * over)})` };
+        });
+        extras.push(cast);
+      });
+    }
+
+    // тверда палітурка: зовні обкладинка, зсередини — ліва половина книжки, збоку видно товщину картону
+    function addBoard(angle, first) {
+      const board = make("book__strip book__board");
+      board.style[flat ? "left" : "top"] = px(-edge);
+      const [out, inn] = [size(cover), size(leftHalf)];
+      const front = make("book__pane");
+      const back = make("book__pane book__pane--back");
+      const rim = make("book__rim");
+      [[front, out], [back, inn]].forEach(([el, box]) => Object.assign(el.style, { width: px(box.w), height: px(box.h) }));
+      Object.assign(rim.style, flat ? { top: px(out.h - 2), width: px(out.w), height: "4px" } : { left: px(out.w - 2), width: "4px", height: px(out.h) });
+      front.append(copyOf(cover, out, (t) => 0.4 * Math.max(0, sin(angle(t)))));
+      back.append(copyOf(leftHalf, inn, (t) => 0.14 * Math.max(0, sin(angle(t)))));
+      const sheet = copyOf(first, b, (t) => 0.14 * Math.max(0, sin(angle(t)))); // перша сторінка лежить на звороті обкладинки
+      Object.assign(sheet.style, flat ? { top: "auto", bottom: 0, left: px(edge) } : { left: "auto", right: 0, top: px(edge) });
+      back.append(sheet);
+      board.append(front, back, rim);
+      run(board, (t) => ({ transform: lift(angle(t)) + turn(angle(t)) }));
+      stage.append(board);
+      castShadow(angle, [f]);
+    }
+
+    // кільця видно між тим, що вже лежить ліворуч, і тим, що ще праворуч
+    function cutRings(angles) {
+      const at = (a) => 22 + HOLE * cos(a);
+      run(topRings, (t) => {
+        const all = angles.map((angle) => angle(t));
+        const right = all.filter((a) => a < 90);
+        const left = all.filter((a) => a >= 90);
+        const far = right.length ? px(44 - at(Math.max(...right)) - 1.5) : "-9px";
+        const near = left.length ? px(at(Math.min(...left)) - 1.5) : "-9px";
+        return { clipPath: flat ? `inset(${near} -9px ${far} -9px)` : `inset(-9px ${far} -9px ${near})` };
+      });
+    }
+
+    // hide і show — справжні сторінки, які на час руху ховаємо чи показуємо під аркушем
+    async function play(hide, show, done) {
+      turning = true;
+      book.classList.add("is-turning");
+      hide.forEach((el) => (el.style.visibility = "hidden"));
+      show.forEach((el) => (el.style.visibility = "visible"));
+      book.append(...extras, stage);
+      // якщо вкладка схована, анімація завмирає, тому чекаємо не довше, ніж вона мала б тривати
+      await Promise.race([Promise.all(moves.map((m) => m.finished)), new Promise((r) => setTimeout(r, time + 500))]);
+      done();
+      [...hide, ...show].forEach((el) => (el.style.visibility = ""));
+      [stage, ...extras].forEach((el) => el.remove());
+      moves.forEach((m) => m.cancel());
+      book.classList.remove("is-turning");
+      turning = false;
+    }
+    return { addPaper, addBoard, cutRings, play };
+  }
+
+  // перегорнути один аркуш; side: 1 — справа наліво, -1 — назад
+  function curl(from, next, side, done) {
+    if (calm.matches) return done();
+    const [front, back] = side > 0 ? [page(from, "right"), page(next, "left")] : [page(next, "right"), page(from, "left")];
+    const tilt = side > 0 ? tiltOf(front) : 0;
+    const stage = makeStage(1150);
+    const angle = (t, i) => (side > 0 ? paper(t, i) + tilt * (1 - t) ** 3 : 180 - paper(t, i));
+    stage.addPaper(front, back, angle);
+    stage.cutRings([(t) => angle(t, 0)]);
+    return stage.play([page(from, side > 0 ? "right" : "left")], [page(next, side > 0 ? "right" : "left")], done);
+  }
+
+  // Відкрити чи закрити книжку: важка палітурка разом із першою сторінкою падає і ледь підскакує.
+  // Решта аркушів лежить на місці, тож книжка відразу відкрита на події.
+  function swing(opening, done) {
+    if (calm.matches) return done();
+    const TIME = 1300;
+    const tilt = opening ? tiltOf(cover) : 0;
+    const part = (t, from, to) => clamp((t * TIME - from) / (to - from));
+    const fall = (x) => (1 - Math.cos(0.8 * Math.PI * x)) / (1 - Math.cos(0.8 * Math.PI));
+    const board = (t) => {
+      const x = part(t, 0, 1070);
+      const hop = 3.5 * Math.sin(Math.PI * part(t, 1070, TIME));
+      return opening ? tilt + (180 - tilt) * fall(x) - hop : 180 * (1 - fall(x)) + hop;
+    };
+    const stage = makeStage(TIME);
+    stage.addBoard(board, page(current, "left"));
+    stage.cutRings([board]);
+    return stage.play([cover, leftHalf, page(current, "left")], [], done);
+  }
+
+  function setClosed(value) {
+    if (turning || closed === value) return;
+    const focused = value ? nav.contains(document.activeElement) : document.activeElement === openBtn;
+    closed = value;
+    mark();
+    // закрита книжка вдвічі вужча, тому одразу під'їжджає на середину
+    book.parentElement.classList.toggle("is-centered", closed);
+    if (focused) (closed ? openBtn : closeBtn).focus({ preventScroll: true });
+    swing(!closed, () => {
+      book.classList.toggle("is-closed", closed);
+      if (!closed) return;
+      // під обкладинкою завжди перша подія
+      current = 0;
+      spreads.forEach((s, i) => s.classList.toggle("is-open", i === 0));
+      mark();
+    });
+  }
+
+  function go(step) {
+    if (turning) return;
+    if (closed) {
+      if (step > 0) setClosed(false);
+      return;
+    }
+    const from = current;
+    const next = from + step;
+    if (next < 0) {
+      setClosed(true);
+      return;
+    }
+    if (!spreads[next]) return;
+    current = next;
+    mark();
+    curl(from, next, step, () => {
+      spreads[from].classList.remove("is-open");
+      spreads[next].classList.add("is-open");
+    });
+  }
+
+  prevBtn.addEventListener("click", () => go(-1));
+  nextBtn.addEventListener("click", () => go(1));
+  closeBtn.addEventListener("click", () => setClosed(true));
+  openBtn.addEventListener("click", () => setClosed(false));
+
+  // змах убік: ліворуч — далі, праворуч — назад
+  let start = null;
+  book.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a, button")) return; // натиск на кнопку в книжці сторінку не гортає
+    start = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+  });
+  window.addEventListener("pointercancel", () => (start = null));
+  window.addEventListener("pointerup", (e) => {
+    if (!start || !e.isPrimary) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      go(dx < 0 ? 1 : -1);
+      return;
+    }
+    if (Math.hypot(dx, dy) > 8) return;
+    if (closed) {
+      if (cover.contains(e.target)) setClosed(false); // натиск на обкладинку відкриває книжку
+    } else if (e.pointerType === "mouse" && window.innerWidth > 760 && book.contains(e.target)) {
+      const box = book.getBoundingClientRect();
+      go(e.clientX > box.left + box.width / 2 ? 1 : -1);
+    }
+  });
+  book.addEventListener("dragstart", (e) => e.preventDefault());
+  mark();
+})();
