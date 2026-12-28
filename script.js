@@ -7,31 +7,52 @@ const SEAL_RADIUS = 400; // радіус кола у viewBox (див. <path id="
 const SEAL_GAP_EM = 0.8; // відступ між словами й крапкою, у висотах літери
 const MI_WIDTH = 0.5; // яку частину ширини кола займає «МИ» (рахуючи від краю до краю картинки)
 
+const SEAL_LETTER_EM = 0.22; // проміжок між літерами, у розмірах літери
+let sealWords; // слова й крапки з index.html
+
+// Кожну літеру ставимо на коло окремо, з власним поворотом. Напис по кривій (textPath)
+// Safari на iPhone міряє інакше, і слова з крапками там налазили одне на одне.
 function layoutSeal() {
-  const seal = document.querySelector(".seal");
-  const words = [...document.querySelectorAll("[data-seal-word]")];
+  const ring = document.querySelector(".seal__ring");
   const mi = document.querySelector(".seal__mi");
-  if (!seal || !words.length) return;
+  if (!ring) return;
+  sealWords = sealWords || [...ring.querySelectorAll("[data-seal-word]")].map((w) => w.textContent.trim());
 
-  const texts = words.map((w) => w.parentElement);
-  const circumference = 2 * Math.PI * SEAL_RADIUS;
+  const sample = ring.querySelector(".seal__text");
+  const style = getComputedStyle(sample);
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = `${style.fontWeight} 100px ${style.fontFamily}`;
+  const width = (s) => ctx.measureText(s).width;
 
-  // Міряємо слова при розмірі 100 і віднімаємо зайвий проміжок після останньої літери.
-  texts.forEach((t) => t.setAttribute("font-size", "100"));
-  const letterGap = parseFloat(getComputedStyle(texts[0]).letterSpacing) || 0;
-  const widths100 = texts.map((t) => t.getComputedTextLength() - letterGap);
+  // Ширина слів при розмірі 100 разом із проміжками між літерами.
+  const step = 100 * SEAL_LETTER_EM;
+  const widths100 = sealWords.map((w) => width(w) + step * (w.length - 1));
   const sum100 = widths100.reduce((a, b) => a + b, 0);
 
   // Розмір літер, за якого слова + відступи займають рівно все коло.
-  const size = (100 * circumference) / (sum100 + 100 * SEAL_GAP_EM * words.length);
-  const gap = SEAL_GAP_EM * size;
+  const circumference = 2 * Math.PI * SEAL_RADIUS;
+  const size = (100 * circumference) / (sum100 + 100 * SEAL_GAP_EM * sealWords.length);
+  const k = size / 100;
 
-  let offset = 0;
-  texts.forEach((t, i) => {
-    t.setAttribute("font-size", size.toFixed(2));
-    words[i].setAttribute("startOffset", offset.toFixed(2));
-    offset += (widths100[i] * size) / 100 + gap;
+  const letters = [];
+  let start = 0; // де на колі починається слово
+  sealWords.forEach((word, w) => {
+    [...word].forEach((ch, i) => {
+      const middle = start + (width(word.slice(0, i + 1)) - width(ch) / 2 + step * i) * k;
+      const angle = (middle / circumference) * 360 - 90; // напис починається з лівого краю кола
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("class", "seal__text");
+      t.setAttribute("x", "500");
+      t.setAttribute("y", String(500 - SEAL_RADIUS));
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-size", size.toFixed(2));
+      t.setAttribute("transform", `rotate(${angle.toFixed(3)} 500 500)`);
+      t.textContent = ch;
+      letters.push(t);
+    });
+    start += (widths100[w] + 100 * SEAL_GAP_EM) * k;
   });
+  ring.replaceChildren(...letters);
 
   // «МИ» — заданої ширини й рівно по центру кола. Центруємо саме намальовані
   // літери (а не рядок тексту з запасом під хвостики літер), тому міряємо їх на canvas.

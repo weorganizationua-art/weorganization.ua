@@ -1,11 +1,11 @@
 /* ---------- Кнопка музики внизу ліворуч (для index.html і en.html) ----------
    Музика сама не вмикається: браузери це блокують, та й не всі хочуть звук. Грає по колу, тихо.
    Якщо музику ввімкнули й перейшли на іншу мову — вона грає далі з того самого місця.
-   Трек: Cue зі збірки “lofi Compilation”, ліцензія CC0, https://opengameart.org/content/lofi-compilation
-   Щоб змінити трек, замініть файл audio/music.mp3. */
+   Трек: Komiku — Bleu (альбом “It’s time for adventure”), ліцензія CC0, https://opengameart.org/content/bleu
+   Щоб змінити трек, покладіть новий файл у папку audio й впишіть його назву в TRACK. */
 (function setupMusic() {
-  const TRACK = "audio/music.mp3";
-  const LOUD = 0.35; // гучність від 0 до 1
+  const TRACK = "audio/bleu.mp3";
+  const LOUD = 0.45; // гучність від 0 до 1
   const FADE = 900; // за скільки мс музика з'являється
   const KEY = "mi-music"; // тут пам'ятаємо, на якій секунді грала музика
 

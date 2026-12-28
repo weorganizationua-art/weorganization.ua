@@ -4059,3 +4059,23 @@ button.reach:focus-visible { outline: 3px solid #1d5a2a; outline-offset: 4px; }
   .join__tab { font-size: 12px; }
   .reach { padding-right: 12px; padding-left: 12px; font-size: 14px; }
 }
+
+/* ---------- Віконце учасника на телефоні: фото згори, текст строго під ним ----------
+   Без сітки й aspect-ratio: Safari на iPhone рахував рядок із фото замалим, і текст налазив на фото. */
+.person__photo { position: relative; }
+.person__photo img { position: absolute; inset: 0; }
+.person { max-height: calc(100dvh - 32px); }
+@media (max-width: 760px) {
+  .person[open] { display: block; }
+  .person__photo {
+    --pw: min(72vw - 23px, 45vh);
+    width: var(--pw);
+    height: calc(var(--pw) / 0.86);
+    max-height: none;
+    aspect-ratio: auto;
+  }
+}
+
+/* ---------- Коло «Громадська • організація»: літери розставляє script.js, тож проміжок тут не потрібен ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* телефон не збільшує текст сам */
+.seal__text { letter-spacing: 0; }
