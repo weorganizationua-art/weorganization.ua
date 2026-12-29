@@ -133,7 +133,7 @@ let dotsLayer = null; // шар ромбиків на всю висоту сто
   if (!document.querySelector(".hero")) return;
   const css = getComputedStyle(document.documentElement);
   const light = hexToRgb(css.getPropertyValue("--lime").trim());
-  const dark = hexToRgb(css.getPropertyValue("--lime-dark").trim());
+  const dark = hexToRgb(css.getPropertyValue("--sky-dark").trim());
   function layer(marks) {
     const el = document.createElement("div");
     el.className = "sky";
@@ -261,7 +261,7 @@ function drawHalftone() {
   ctx.scale(dpr, dpr);
   const css = getComputedStyle(document.documentElement);
   const light = hexToRgb(css.getPropertyValue("--lime").trim());
-  const dark = hexToRgb(css.getPropertyValue("--lime-dark").trim());
+  const dark = hexToRgb(css.getPropertyValue("--dots").trim());
 
   // 1) Плавний градієнт не малюємо на полотні: він закріплений на екрані й іде за нами
   //    під час гортання (setupSky). На полотні лише сяйво й ромбики, що гортаються зі сторінкою.
@@ -939,6 +939,9 @@ if ("ResizeObserver" in window) {
   let closed = false;
   let turning = false;
 
+  // поки подія лише одна, стрілочки не потрібні; додасте другий розворот — вони з'являться самі
+  prevBtn.hidden = nextBtn.hidden = spreads.length < 2;
+
   function mark() {
     const last = current === spreads.length - 1;
     now.textContent = `Подія ${current + 1} з ${spreads.length}`;
@@ -1190,7 +1193,7 @@ if ("ResizeObserver" in window) {
   // змах убік: ліворуч — далі, праворуч — назад
   let start = null;
   book.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, button")) return; // натиск на кнопку в книжці сторінку не гортає
+    if (e.target.closest("a, button, .gallery")) return; // кнопки й фото в книжці сторінку не гортають
     start = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
   });
   window.addEventListener("pointercancel", () => (start = null));
@@ -1220,4 +1223,37 @@ if ("ResizeObserver" in window) {
 addEventListener("load", () => {
   if (navigator.connection && navigator.connection.saveData) return; // людина економить трафік
   document.querySelectorAll(".member__photo img").forEach((img) => { new Image().src = img.getAttribute("src"); });
+});
+
+// ---------- Фото події: гортаються в одній рамці на сторінці книжки ----------
+// Стрілочки, натиск на саме фото або змах пальцем. Після останнього фото — знову перше.
+document.querySelectorAll(".gallery").forEach((box) => {
+  const photos = [...box.querySelectorAll("img")];
+  const count = box.querySelector(".gallery__count");
+  let shown = 0;
+  function show(step) {
+    photos[shown].classList.remove("is-shown");
+    shown = (shown + step + photos.length) % photos.length;
+    photos[shown].classList.add("is-shown");
+    mark();
+  }
+  function mark() {
+    count.textContent = `${shown + 1} / ${photos.length}`;
+    photos.forEach((p, i) => p.setAttribute("aria-hidden", String(i !== shown)));
+  }
+  box.querySelectorAll("[data-photo]").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.photo))));
+  let start = null;
+  box.addEventListener("pointerdown", (e) => {
+    start = !e.target.closest("button") && e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+  });
+  window.addEventListener("pointercancel", () => (start = null));
+  window.addEventListener("pointerup", (e) => {
+    if (!start || !e.isPrimary) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.4) show(dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) < 8) show(1);
+  });
+  mark();
 });

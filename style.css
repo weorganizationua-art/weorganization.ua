@@ -1,6 +1,8 @@
 :root {
   --lime: #a9c65c;
   --lime-dark: #2a7d3b; /* насичений яскравий зелений */
+  --sky-dark: #5b9a42; /* темніша частина тла */
+  --dots: #4b8a39; /* ромбики й книжечки на тлі */
   --ink: #0b0b0b;
   --text: #ffffff;
   --violet: #3a1fd6;
@@ -4079,3 +4081,108 @@ button.reach:focus-visible { outline: 3px solid #1d5a2a; outline-offset: 4px; }
 /* ---------- Коло «Громадська • організація»: літери розставляє script.js, тож проміжок тут не потрібен ---------- */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* телефон не збільшує текст сам */
 .seal__text { letter-spacing: 0; }
+
+/* поки в книжці одна подія — стрілочок немає (script.js); в англійській версії перша картка на всю ширину, коли карток непарно */
+.book-nav__btn[hidden] { display: none; }
+.en__cards li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+
+/* вужчий кадр фотострічки: щоб на високому фото помістилися всі обличчя (крок кратний 30px, як і в інших) */
+.film__frame--slim { flex-basis: calc(var(--pitch) - 30px); }
+
+/* ---------- Книжка подій не «дихає»: слабша перспектива, тож обкладинка в русі майже не збільшується ---------- */
+.book { perspective: 7000px; }
+@media (max-width: 760px) {
+  /* обидві половини блокнота однакові, тому закрита книжка — рівно половина відкритої */
+  .books { --half: 350px; }
+  .book { grid-template-rows: calc(var(--half) - 28px) minmax(calc(var(--half) - 28px), auto); }
+  .book__page--left { height: auto; }
+  .book__half--left { height: var(--half); }
+  .book__half--right,
+  .book::after { top: var(--half); }
+  .book__cover { inset: var(--half) 11px 26px 0; }
+  .book__pane > .book__cover { inset: 0 auto auto 0; }
+  .book__rings { top: calc(var(--half) - 22px); }
+  .books.is-centered .book,
+  .books.is-centered .book-nav { translate: 0 calc(var(--half) / -2); }
+  .book-open { top: 8px; }
+}
+
+/* ---------- Проєкти: на першій папці — назва проєкту, тому її вкладка ширша ---------- */
+.folders { --tab1: min(430px, 100% - 28px - 2 * var(--tab)); --tab: min(170px, 21%); }
+.folder__tab { left: calc(14px + var(--tab1) + (var(--i) - 1) * var(--tab)); width: var(--tab); }
+.folder--named .folder__tab { left: 14px; width: var(--tab1); }
+@media (max-width: 760px) {
+  /* на телефоні назва у два рядки */
+  .folders { --tab-h: 52px; --tab: 23%; }
+  .folders { --tab: 20.5%; }
+  .folder__tab button { padding: 0 4px; font-size: min(17px, 4.5vw); line-height: 1.05; }
+  .folder--named .folder__tab button { white-space: normal; text-wrap: balance; }
+}
+
+/* ---------- Тло: зелений градієнт, наближений до салатового з нашого Instagram ----------
+   Відтінки змінюються вгорі файла: --lime (світле), --sky-dark (темне), --dots (ромбики). */
+body:not(.en) { background: linear-gradient(180deg, var(--sky-dark), var(--lime) 48%, var(--sky-dark)) fixed; }
+.en {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M6.500 3l3.500 3.500-3.500 3.500L3 6.500zM19.500 16l3.500 3.500-3.500 3.500-3.500-3.500z' fill='%234f8c3a' fill-opacity='.5'/%3E%3C/svg%3E"),
+    linear-gradient(var(--sky-dark), var(--lime) 45vh, var(--sky-dark) 100vh, var(--sky-dark) calc(100% - 60vh), var(--lime));
+  background-size: 26px 26px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+.seal::before, .team__title::before { --lime-dark: #3f8038; }
+/* м'яка тінь, щоб білий дрібний текст читався на світлішому тлі */
+.nav a, .menu-toggle, .about__title, .about__story, .about__lead, .partners__text, .contacts__text, .en__nav a, .en__slogan, .lost__text, .lost__en { text-shadow: 0 0 8px rgba(28, 74, 26, 0.7), 0 1px 2px rgba(28, 74, 26, 0.4); }
+@media (max-width: 760px) { .nav a { text-shadow: none; } }
+
+/* ---------- Фото події гортаються в одній рамці ---------- */
+.gallery { position: relative; }
+.gallery img { grid-area: 1 / 1; opacity: 0; transition: opacity 0.35s ease; cursor: pointer; }
+.gallery img.is-shown { opacity: 1; }
+.gallery__btn {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-top: -21px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1d5a2a;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.gallery__btn--next { left: auto; right: 0; }
+@media (hover: hover) { .gallery__btn:hover { background: var(--lime-dark); } }
+.gallery__btn:focus-visible { outline: 3px solid #b6f23c; outline-offset: 2px; }
+.gallery__count {
+  position: absolute;
+  z-index: 1;
+  bottom: 18px;
+  left: 50%;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 53, 23, 0.8);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.3;
+  translate: -50% 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .gallery img { transition: none; } }
+@media (max-width: 760px) {
+  /* обидві половини вищі, щоб умістився текст події; фото займає рівно вільне місце й не заходить на кільця */
+  .books { --half: 394px; }
+  .book__page--left .book__photo { position: relative; }
+  .book__photo--poster img { position: absolute; inset: 0; margin: auto; max-height: 100%; }
+  .book__page--left .book__label { margin-bottom: 8px; }
+  .book__page--left .book__photo--poster { margin-bottom: 8px; }
+  .book__date br { display: none; }
+  .book__first { margin-top: 14px; }
+}

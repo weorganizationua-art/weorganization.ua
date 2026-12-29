@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="images/icon-tab.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
   <link rel="apple-touch-icon" href="images/icon-180.png">
-  <meta name="theme-color" content="#2a7d3b">
+  <meta name="theme-color" content="#5b9a42">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="ГО “МИ”">
@@ -205,7 +205,7 @@
     <!-- ---------- Фотострічка ----------
          Кіноплівка, що повільно рухається; script.js сам повторює кадри по колу.
          Нове фото — ще один <li class="film__frame"> з <img>; object-position вибирає видиму частину.
-         Для горизонтального фото додайте клас film__frame--wide. -->
+         Для горизонтального фото додайте клас film__frame--wide, для вузького високого — film__frame--slim. -->
     <section class="film" aria-label="Фото з наших подій">
       <div class="film__strip">
         <ul class="film__track">
@@ -215,7 +215,7 @@
           <li class="film__frame film__frame--wide"><img src="images/film/team-5.webp" alt="Команда “МИ” дуріє під час фотосесії з книжками й ноутбуком" /></li>
           <li class="film__frame"><img src="images/film/team-3.webp" alt="Команда “МИ” за роботою: фотоапарат, телефон, ноутбук і книжка" style="object-position: 50% 0" /></li>
           <li class="film__frame film__frame--wide"><img src="images/film/team-6.webp" alt="Команда “МИ” жартує з книжками, на аркуші напис “ГО МИ”" /></li>
-          <li class="film__frame"><img src="images/film/team-7.webp" alt="Четверо з команди “МИ” дивляться згори в камеру" style="object-position: 50% 17%" /></li>
+          <li class="film__frame film__frame--slim"><img src="images/film/team-8.webp" alt="Четверо з команди “МИ” усміхнено визирають з-за чорної стіни" style="object-position: 40% 50%" /></li>
         </ul>
       </div>
     </section>
@@ -226,8 +226,8 @@
     <section class="projects" id="projects" aria-labelledby="projects-title">
       <h2 class="team__title" id="projects-title">Проєкти</h2>
       <div class="folders">
-        <article class="folder" style="--i: 0">
-          <h3 class="folder__tab"><button type="button">Проєкт 1</button></h3>
+        <article class="folder folder--named" style="--i: 0">
+          <h3 class="folder__tab"><button type="button">Шкільне самоврядування в&nbsp;різних країнах світу</button></h3>
           <div class="folder__body">
             <div class="folder__cards">
               <button class="folder__card" type="button" data-story="story-estonia"><span class="folder__tape"></span><span class="folder__print"><span class="folder__tape folder__tape--low"></span><img src="images/projects/samovriaduvannia-estonia.webp" alt="Читати про шкільне самоврядування в Естонії" /><span class="folder__caption" aria-hidden="true">Естонія</span></span></button>
@@ -236,7 +236,7 @@
               <p class="folder__hint">Натисніть на картинку, щоб почитати</p>
             </div>
             <div class="folder__sheet">
-              <p class="folder__name">Шкільне самоврядування в&nbsp;різних країнах</p>
+              <p class="folder__name">Шкільне самоврядування в&nbsp;різних країнах світу</p>
               <p class="folder__text">Досліджуємо, як учні впливають на рішення у школах Естонії, Нідерландів і Німеччини, та розповідаємо про це.</p>
               <p class="folder__text">Прагнемо, щоб і в українських школах голос учнів мав справжнє значення.</p>
               <div class="folder__more">
@@ -286,24 +286,34 @@
           <span class="book__rings" aria-hidden="true"></span>
           <span class="book__rings book__rings--top" aria-hidden="true"></span>
           <div class="book__spread is-open">
-          <div class="book__page book__page--left">
-            <p class="book__label">Подія 1</p>
-            <div class="book__photo book__photo--poster"><img src="images/events/making-links.webp" alt="Афіша події Making Links з Дариною Іванко" /></div>
-          </div>
-          <div class="book__page book__page--right">
-            <p class="book__date">25 квітня, 13:30<br />“Культ Мотив”</p>
-            <h3 class="book__name">Making Links</h3>
-            <p class="book__text"><b>Івент з Дариною Іванко.</b> Гово&shy;рили про те, що шко&shy;ла&nbsp;— це ціліс&shy;на сис&shy;тема, де учні, адмі&shy;ніс&shy;тра&shy;ція, само&shy;вряду&shy;вання та зов&shy;нішні парт&shy;нери взаємо&shy;пов’я&shy;зані між собою.</p>
-            <p class="book__partner">Разом із Лігою молодіжних рад</p>
-          </div>
+            <div class="book__page book__page--left">
+              <p class="book__label">Подія 1</p>
+              <!-- фото події гортаються просто тут; нове фото — ще один <img> -->
+              <div class="book__photo book__photo--poster gallery" role="group" aria-label="Фото з події">
+                <img class="is-shown" src="images/events/festival-5.webp" width="840" height="1049" alt="Команда фестивалю стоїть разом і всміхається" />
+                <img src="images/events/festival-1.webp" width="840" height="1049" alt="Учасниці фестивалю сміються й підтримують когось жестами" />
+                <img src="images/events/festival-2.webp" width="840" height="1049" alt="Дві учасниці фестивалю сидять на пледах" />
+                <img src="images/events/festival-3.webp" width="840" height="1049" alt="Учасники фестивалю слухають, лежачи на пледах і подушках у шатрі" />
+                <img src="images/events/festival-4.webp" width="840" height="1049" alt="Дівчина відпочиває в кріслі-мішку під жовтою тканиною" />
+                <button class="gallery__btn" type="button" data-photo="-1" aria-label="Попереднє фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+                <button class="gallery__btn gallery__btn--next" type="button" data-photo="1" aria-label="Наступне фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+                <p class="gallery__count" aria-live="polite">1 / 5</p>
+              </div>
+            </div>
+            <div class="book__page book__page--right">
+              <p class="book__date">Літо 2023, <br />SKVO Space</p>
+              <h3 class="book__name">Наш перший фестиваль</h3>
+              <p class="book__text">Два яскра&shy;ві та пізна&shy;вальні дні, напов&shy;нені неймо&shy;вірною атмо&shy;сферою: душев&shy;ною, ком&shy;форт&shy;ною й&nbsp;зага&shy;дко&shy;вою. Наша коман&shy;да вкла&shy;ла в&nbsp;нього багато зусиль. Дякуємо всім, хто заві&shy;тав як гість чи&nbsp;спікер!</p>
+              <a class="piece__go book__first" href="https://www.instagram.com/p/Cwih5nNLJvY/" target="_blank" rel="noopener">Допис в&nbsp;Instagram</a>
+            </div>
           </div>
           <div class="book__spread" inert>
             <div class="book__page book__page--left">
-              <p class="book__label">Подія 2</p>
+              <p class="book__label">Наступна подія</p>
               <div class="book__photo book__photo--soon"><span>афіша скоро буде</span></div>
             </div>
             <div class="book__page book__page--right">
-              <!-- коли буде дата: заповніть сторінку так само, як у Події 1 -->
+              <!-- коли буде дата: додайте book__date, book__name і book__text (приклад — у git, коміт b3a2cd4) -->
               <p class="book__soon">Готуємо подію</p>
               <p class="book__wait">Дату й місце спершу оголосимо в&nbsp;Instagram.</p>
               <a class="piece__go book__first" href="https://www.instagram.com/we.porganization/" target="_blank" rel="noopener">Дізнатися першим</a>
